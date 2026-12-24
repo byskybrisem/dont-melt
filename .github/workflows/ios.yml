@@ -1,0 +1,95 @@
+name: iOS
+# This repository is public, and so are its logs and artifacts. Only pushes to one branch start a job (never pull requests), and the commit message chooses:
+#   [test]    build and run in the iPhone simulator. No secrets.
+#   [upload]  archive, sign, upload the build to App Store Connect, wait for processing. Never submits for review. Signed files are not kept as artifacts.
+on:
+  push:
+    branches: ['claude/dont-melt-rlbb6s']
+permissions: { contents: read }
+concurrency: { group: ios, cancel-in-progress: true }
+jobs:
+  test:
+    if: contains(github.event.head_commit.message, '[test]')
+    runs-on: macos-26
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: game, only: '-only-testing:DontMeltTests' }
+          - { part: touch, only: '-only-testing:DontMeltUITests/TouchTests/test1_TouchStartSteerPauseAndRecordAfterRelaunch -only-testing:DontMeltUITests/TouchTests/test2_FallbackWithoutHDR' }
+          - { part: shots-tr, only: '-only-testing:DontMeltUITests/TouchTests/test3_StoreShotsTR' }
+          - { part: shots-en, only: '-only-testing:DontMeltUITests/TouchTests/test4_StoreShotsEN' }
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Simulator
+        run: |
+          xcodebuild -version
+          xcrun simctl list devices available -j > devices.json
+          python3 -c "import json;d=json.load(open('devices.json'))['devices'];c=sorted((k.split('.')[-1],x['name'],x['udid']) for k in d for x in d[k] if 'Pro Max' in x['name']);print(*c,sep='\n');open('sim','w').write(c[-1][2])"
+          echo "SIM=$(cat sim)" >> $GITHUB_ENV; xcrun simctl boot "$(cat sim)" || true
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build-for-testing -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|\.swift.*warning:|BUILD" || { tail -40 build.log; exit 1; }
+      - name: Release archive for iPhone compiles
+        if: matrix.part == 'game'
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/DontMelt.xcodeproj -scheme DontMelt -destination generic/platform=iOS -archivePath out/DontMelt.xcarchive -derivedDataPath dda CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log | grep -E "error:|ARCHIVE" || { tail -40 archive.log; exit 1; }
+          a=out/DontMelt.xcarchive/Products/Applications/DontMelt.app; du -sh $a; lipo -info $a/DontMelt; ls $a $a/Web; plutil -p $a/Info.plist | grep -E "CFBundle(Id|Short|Version)|Minimum|Encryption|DTXcode|DTSDKName"
+      - name: Test
+        run: |
+          set -o pipefail
+          xcodebuild test-without-building -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd -resultBundlePath out/r.xcresult ${{ matrix.only }} 2>&1 | tee test.log | grep -E "DM-REPORT|Test Case.*(passed|failed)|error:|Executed|TEST" 
+      - name: Pictures
+        if: always()
+        run: |
+          xcrun xcresulttool export attachments --path out/r.xcresult --output-path out/shots || true
+          tail -80 test.log > out/test-tail.log || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: 'test-${{ matrix.part }}', path: "out/shots\nout/test-tail.log", retention-days: 14 }
+  upload:
+    if: contains(github.event.head_commit.message, '[upload]')
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: Key
+        env: { P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          for v in ASC_KEY_ID ASC_ISSUER_ID P8; do [ -n "$(printenv $v)" ] || { echo "::error::secret missing: $v"; exit 1; }; done
+          d="$RUNNER_TEMP/private_keys"; mkdir -p "$d"; umask 077; printf '%s\n' "$P8" > "$d/AuthKey_$ASC_KEY_ID.p8"
+          echo "ASC_KEY_PATH=$d/AuthKey_$ASC_KEY_ID.p8" >> $GITHUB_ENV; echo "API_PRIVATE_KEYS_DIR=$d" >> $GITHUB_ENV
+          python3 -m venv "$RUNNER_TEMP/v"; "$RUNNER_TEMP/v/bin/pip" -q install pyjwt cryptography
+      - name: Identifier, app record, next build number
+        id: asc
+        run: |
+          "$RUNNER_TEMP/v/bin/python" ios/ci/asc.py prepare
+      - name: Archive
+        run: |
+          set -o pipefail
+          xcodebuild archive -project ios/DontMelt.xcodeproj -scheme DontMelt -destination generic/platform=iOS -archivePath out/DontMelt.xcarchive CODE_SIGNING_ALLOWED=NO DEVELOPMENT_TEAM=${{ steps.asc.outputs.team }} CURRENT_PROJECT_VERSION=${{ steps.asc.outputs.build }} 2>&1 | grep -E "error:|ARCHIVE"
+      - name: Sign and export the IPA
+        run: |
+          ios/ci/export.sh out/DontMelt.xcarchive ${{ steps.asc.outputs.team }} out/ipa > export.log 2>&1 || { ios/ci/redact.sh export.log; exit 1; }
+          shasum -a 256 out/ipa/*.ipa; du -h out/ipa/*.ipa; mkdir x; unzip -q out/ipa/*.ipa -d x; codesign --verify --strict x/Payload/DontMelt.app && echo "signature valid"
+          codesign -dvv x/Payload/DontMelt.app 2>&1 | grep -E "^Identifier"; codesign -dvv x/Payload/DontMelt.app 2>&1 | grep -q "Authority=Apple Distribution" && echo "signed for distribution"
+      - name: Validate and upload
+        run: |
+          f=$(ls out/ipa/*.ipa)
+          xcrun altool --validate-app -f "$f" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > v.log 2>&1 || { ios/ci/redact.sh v.log; exit 1; }; echo "validated"
+          xcrun altool --upload-app -f "$f" -t ios --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" > u.log 2>&1 || { ios/ci/redact.sh u.log; exit 1; }; echo "UPLOADED build ${{ steps.asc.outputs.build }}"
+      - name: Wait for processing
+        run: |
+          "$RUNNER_TEMP/v/bin/python" ios/ci/asc.py processed ${{ steps.asc.outputs.build }}
+      - name: Remove key
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/private_keys" out x

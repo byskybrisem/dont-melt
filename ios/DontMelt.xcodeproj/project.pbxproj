@@ -1,0 +1,157 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 77;
+	objects = {
+		B9C486CBBD4C5E82DD1534B6 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DontMelt.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9FBCD1EC5BACE8EA5A708F78 = {isa = PBXFileSystemSynchronizedRootGroup; path = DontMelt; sourceTree = "<group>"; };
+		E8E4FFBB286BA59E6C040EC3 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		885D3B69EA3BAD459F41048D = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		F1E4C7A124641C6201468B9C = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		4156EBEFBE69D1B58F5589EA = {isa = PBXShellScriptBuildPhase; alwaysOutOfDate = 1; buildActionMask = 2147483647; files = (); inputPaths = (); name = "Copy game"; outputPaths = (); runOnlyForDeploymentPostprocessing = 0; shellPath = /bin/sh; shellScript = "set -e\nD=\"$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Web\"\nrm -rf \"$D\"; mkdir -p \"$D\"\ncp -R \"$SRCROOT/../src\" \"$D/src\"; cp -R \"$SRCROOT/../public/assets\" \"$D/assets\"\nsed \"s#./public/assets/#./assets/#\" \"$SRCROOT/../index.html\" > \"$D/index.html\"\n"; };
+		99889D60A11D60E2AA54819D = {isa = PBXNativeTarget; buildConfigurationList = F49B6AFAA2D7E18545020326; buildPhases = (E8E4FFBB286BA59E6C040EC3, 885D3B69EA3BAD459F41048D, F1E4C7A124641C6201468B9C, 4156EBEFBE69D1B58F5589EA); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (9FBCD1EC5BACE8EA5A708F78); name = DontMelt; productName = DontMelt; productReference = B9C486CBBD4C5E82DD1534B6; productType = "com.apple.product-type.application"; };
+		2966CA861EE7D127DEB696DE = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DontMeltTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7026CDCBFC42B0A1EAC9B68B = {isa = PBXFileSystemSynchronizedRootGroup; path = Tests; sourceTree = "<group>"; };
+		5C6E20F64F7B7A54B13E1D4C = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		182122F7D215DC7440530E74 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0E5059311CA25ADFD64D277E = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		04E65F44DDFA45398BFD6B2E = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 99889D60A11D60E2AA54819D; remoteInfo = DontMelt; };
+		DCDEEBDBE9971DFF9F71B7EC = {isa = PBXTargetDependency; target = 99889D60A11D60E2AA54819D; targetProxy = 04E65F44DDFA45398BFD6B2E; };
+		BEFFAA8AD039DE264AFD68D9 = {isa = PBXNativeTarget; buildConfigurationList = FA605E2088B17EEC87BAC305; buildPhases = (5C6E20F64F7B7A54B13E1D4C, 182122F7D215DC7440530E74, 0E5059311CA25ADFD64D277E); buildRules = (); dependencies = (DCDEEBDBE9971DFF9F71B7EC); fileSystemSynchronizedGroups = (7026CDCBFC42B0A1EAC9B68B); name = DontMeltTests; productName = DontMeltTests; productReference = 2966CA861EE7D127DEB696DE; productType = "com.apple.product-type.bundle.unit-test"; };
+		B32BDD5F9E06012F8DC39A7D = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DontMeltUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		1DA5FB384236691F4D9D770E = {isa = PBXFileSystemSynchronizedRootGroup; path = UITests; sourceTree = "<group>"; };
+		B800C7B7DE758AE9585DDA4F = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		869A013D31422C5A54E66FB6 = {isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		0E75266863BF43F86FDD3B84 = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+		595E6F3E0BBE1B3EAC9C18A0 = {isa = PBXContainerItemProxy; containerPortal = 46F86FAA6BBF9AC94A7E4595; proxyType = 1; remoteGlobalIDString = 99889D60A11D60E2AA54819D; remoteInfo = DontMelt; };
+		9A4EDC6D451A94B5BEBBC2AC = {isa = PBXTargetDependency; target = 99889D60A11D60E2AA54819D; targetProxy = 595E6F3E0BBE1B3EAC9C18A0; };
+		4C70860B40F8D4EBB1E3E0F0 = {isa = PBXNativeTarget; buildConfigurationList = 48EFD7D223FFB4904698E77D; buildPhases = (B800C7B7DE758AE9585DDA4F, 869A013D31422C5A54E66FB6, 0E75266863BF43F86FDD3B84); buildRules = (); dependencies = (9A4EDC6D451A94B5BEBBC2AC); fileSystemSynchronizedGroups = (1DA5FB384236691F4D9D770E); name = DontMeltUITests; productName = DontMeltUITests; productReference = B32BDD5F9E06012F8DC39A7D; productType = "com.apple.product-type.bundle.ui-testing"; };
+		CAF9B6B99962BF5C22648242 = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		86024CAD1E83101D97359D73 = {isa = PBXGroup; children = (B9C486CBBD4C5E82DD1534B6, 2966CA861EE7D127DEB696DE, B32BDD5F9E06012F8DC39A7D); name = Products; sourceTree = "<group>"; };
+		FAD58DE7366495DB4650CFEF = {isa = PBXGroup; children = (9FBCD1EC5BACE8EA5A708F78, 7026CDCBFC42B0A1EAC9B68B, 1DA5FB384236691F4D9D770E, CAF9B6B99962BF5C22648242, 86024CAD1E83101D97359D73); sourceTree = "<group>"; };
+		46F86FAA6BBF9AC94A7E4595 = {isa = PBXProject; attributes = {BuildIndependentTargetsInParallel = 1; LastUpgradeCheck = 2600; TargetAttributes = {BEFFAA8AD039DE264AFD68D9 = {TestTargetID = 99889D60A11D60E2AA54819D; }; 4C70860B40F8D4EBB1E3E0F0 = {TestTargetID = 99889D60A11D60E2AA54819D; }; }; }; buildConfigurationList = B70BFAED9452B281FBE6DE10; developmentRegion = en; hasScannedForEncodings = 0; knownRegions = (en, tr, Base); mainGroup = FAD58DE7366495DB4650CFEF; minimizedProjectReferenceProxies = 1; preferredProjectObjectVersion = 77; productRefGroup = 86024CAD1E83101D97359D73; projectDirPath = ""; projectRoot = ""; targets = (99889D60A11D60E2AA54819D, BEFFAA8AD039DE264AFD68D9, 4C70860B40F8D4EBB1E3E0F0); };
+		FA9139DD8B03E3F922556BF8 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
+				MARKETING_VERSION = 1.0.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Debug;
+		};
+		FFE2104CCFAB79205AC64460 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.4;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = NO;
+				MARKETING_VERSION = 1.0.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+				VALIDATE_PRODUCT = YES;
+				VERSIONING_SYSTEM = "apple-generic";
+			};
+			name = Release;
+		};
+		B70BFAED9452B281FBE6DE10 = {isa = XCConfigurationList; buildConfigurations = (FA9139DD8B03E3F922556BF8, FFE2104CCFAB79205AC64460); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		72FB3ED29B4639D83EC5DB14 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt;
+				PRODUCT_NAME = DontMelt;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+			};
+			name = Debug;
+		};
+		191734982F22ABEBB64A1AE0 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/Frameworks";
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt;
+				PRODUCT_NAME = DontMelt;
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+			};
+			name = Release;
+		};
+		F49B6AFAA2D7E18545020326 = {isa = XCConfigurationList; buildConfigurations = (72FB3ED29B4639D83EC5DB14, 191734982F22ABEBB64A1AE0); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B1DDA1C206B61B04D2309EE7 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DontMelt.app/DontMelt";
+			};
+			name = Debug;
+		};
+		D14435ED23F4B61306CEECB2 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DontMelt.app/DontMelt";
+			};
+			name = Release;
+		};
+		FA605E2088B17EEC87BAC305 = {isa = XCConfigurationList; buildConfigurations = (B1DDA1C206B61B04D2309EE7, D14435ED23F4B61306CEECB2); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+		B80F150CE879B8684BAF4B51 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = DontMelt;
+			};
+			name = Debug;
+		};
+		8918E05DD326D21CE5E3E50E = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = com.lvstedy.dontmelt.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TEST_TARGET_NAME = DontMelt;
+			};
+			name = Release;
+		};
+		48EFD7D223FFB4904698E77D = {isa = XCConfigurationList; buildConfigurations = (B80F150CE879B8684BAF4B51, 8918E05DD326D21CE5E3E50E); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+	};
+	rootObject = 46F86FAA6BBF9AC94A7E4595;
+}

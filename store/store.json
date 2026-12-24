@@ -1,0 +1,9 @@
+{
+ "bundleId": "com.lvstedy.dontmelt", "sku": "dontmelt-ios", "primaryLanguage": "tr", "primaryCategory": "Games", "subcategories": ["Action", "Casual"], "price": "Free",
+ "tr": {"name": "Don't Melt: Buz Koşusu", "subtitle": "60 saniyede dondurucuya ulaş", "promo": "Sıcak bir mutfakta eriyen buz küpüsün. Dondurucuya varana kadar ne kadarın kalacak?",
+  "keywords": "buz,küp,erime,mutfak,refleks,kaçış,koşu,tek parmak,çevrimdışı,arcade,beceri",
+  "description": "Bir buz küpüsün ve mutfak çok sıcak.\n\nTezgâhın öbür ucundaki dondurucuya 60 saniye içinde ulaşman gerekiyor. Parmağını sağa sola sürükle, kızgın tavaların arasından kay, buhar püskürürken bekleme, ısı perdesindeki boşluğu bul. Her saniye biraz daha küçülüyorsun, her çarpma senden bir parça koparıyor.\n\n• Tek parmakla oynanır\n• Her turda yeniden dizilen parkurlar\n• Eridikçe biçimi değişen, çatlayan ve iz bırakan buz\n• Rekorun telefonunda saklanır\n• İnternet gerekmez. Hesap, reklam ve satın alma yok\n\nDondurucuya vardığında yüzde kaçın kalacak?"},
+ "en": {"name": "Don't Melt: Ice Run", "subtitle": "Reach the freezer in 60 sec", "promo": "You are an ice cube in a hot kitchen. How much of you will be left at the freezer?",
+  "keywords": "cube,melting,kitchen,reflex,dodge,slide,runner,one finger,offline,arcade,skill",
+  "description": "You are an ice cube, and the kitchen is very hot.\n\nThe freezer at the far end of the counter is 60 seconds away. Drag your finger to slide between burning pans, slip past the steam jets and find the gap in the heat. You shrink a little every second, and every hit takes a piece of you.\n\n• Played with one finger\n• Courses are laid out anew every run\n• Ice that changes shape, cracks and leaves a wet trail as it melts\n• Your best score stays on your phone\n• No internet needed. No account, ads or purchases\n\nHow much of you will be left at the freezer?"}
+}

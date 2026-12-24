@@ -1,0 +1,10 @@
+node_modules
+dist
+*.p8
+*.p12
+*.cer
+*.mobileprovision
+.env*
+*.ipa
+*.xcarchive
+out/

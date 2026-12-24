@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr" data-mode="load">
+<head>
+<meta charset="utf-8">
+<title>Don't Melt</title>
+<meta name="claude:search" content="Don't Melt is a 3D arcade game for the phone. The player slides a melting ice cube along a dark, warm restaurant kitchen counter with one finger, dodging hot pans, coils, steam jets and heat curtains, to reach the freezer within 60 seconds. Endless runner feel, one tap restart, local best score.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0a0604">
+<link rel="stylesheet" href="src/font.css">
+<style>
+:root{color-scheme:dark;--ice:#dff3ff;--cold:#8fd3ff;--hot:#ff7a3c;--t:env(safe-area-inset-top,0px);--b:env(safe-area-inset-bottom,0px);--l:env(safe-area-inset-left,0px);--r:env(safe-area-inset-right,0px)}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#0a0604;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{position:fixed;inset:0;font:600 17px/1.3 BSh,"Avenir Next Condensed",system-ui,sans-serif;color:var(--ice)}
+#stage,#gl{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.layer{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .28s}
+[data-mode=title] #title,[data-mode=run] #hud,[data-mode=pause] #hud,[data-mode=pause] #pause,.late[data-mode=end] #end,[data-mode=load] #load,[data-mode=error] #load{opacity:1}
+[data-mode=run] #title,[data-mode=run] #end{transition-duration:.12s}
+/* hud: ice left is the number that matters; progress climbs the right edge towards the cold */
+#num{position:absolute;top:calc(var(--t) + 14px);left:0;right:0;text-align:center;font-weight:800;font-size:76px;line-height:.86;letter-spacing:-.01em;font-variant-numeric:tabular-nums;text-shadow:0 2px 22px #0009,0 0 2px #0008;transition:color .3s}
+#num i{font-style:normal;font-size:.42em;font-weight:600;opacity:.75;vertical-align:.72em;margin-inline:.06em}
+#hud[data-lv=low] #num{color:#ffd0a8}#hud[data-lv=crit] #num{color:var(--hot);animation:beat .5s infinite alternate}@keyframes beat{to{transform:scale(1.07)}}
+#clock{position:absolute;top:calc(var(--t) + 82px);left:0;right:0;text-align:center;font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 0 3px #000,0 1px 10px #000}
+#rail{position:absolute;right:calc(var(--r) + 17px);top:calc(var(--t) + 26%);height:34%;width:3px;border-radius:3px;background:linear-gradient(#8fd3ffcc,#ffffff40 30%,#ff8a4a66)}
+#rail svg{position:absolute;top:-28px;left:-9.5px;width:22px;height:22px;color:var(--cold);filter:drop-shadow(0 0 6px #4bb8ff99)}
+#run{position:absolute;inset:0}#mark{position:absolute;inset:0}#mark b{position:absolute;bottom:-7px;left:-5.5px;width:14px;height:14px;border-radius:4px;background:var(--ice);box-shadow:0 0 12px #bfe8ffcc,0 1px 4px #0008}
+.pop{position:absolute;transform:translate(-50%,-50%);font-weight:800;font-size:34px;white-space:nowrap;animation:pop .9s cubic-bezier(.15,.8,.3,1) forwards;text-shadow:0 2px 14px #000a}
+.bad{color:var(--hot);font-size:46px}.ice{color:var(--cold)}.near{color:#fff;font-size:28px}
+@keyframes pop{0%{opacity:0;transform:translate(-50%,-10%) scale(.7)}14%{opacity:1;transform:translate(-50%,-60%) scale(1.08)}60%{opacity:1}100%{opacity:0;transform:translate(-50%,-190%)}}
+#title{background:linear-gradient(#050302d0,#05030280 30%,#0000 50%,#0000 74%,#050302b8)}
+#hud{background:linear-gradient(#050302a0,#0000 16%)}
+/* title */
+#title h1{position:absolute;top:calc(var(--t) + 11%);left:0;right:0;text-align:center;font-weight:900;font-size:min(30vw,15vh);line-height:.80;letter-spacing:-.015em;text-transform:uppercase;color:#f4fbff;text-shadow:0 4px 50px #000c,0 0 34px #9fdcff40}
+#title h1 span{display:block}#title h1 .m{background:linear-gradient(#fff 8%,#c9ecff 48%,#7cc6f5 88%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 24px #000a)}
+#goal{position:absolute;top:calc(var(--t) + 11% + min(50vw,25.5vh));left:24px;right:24px;text-align:center;font-size:21px;text-shadow:0 1px 14px #000}
+.foot{position:absolute;left:24px;right:24px;bottom:calc(var(--b) + 34px);text-align:center;text-shadow:0 1px 14px #000,0 0 3px #000a}
+#swipe{display:block;margin:0 auto 12px;width:150px;height:34px}#swipe .k{animation:sw 2.2s ease-in-out infinite}@keyframes sw{0%,100%{transform:translateX(-44px)}50%{transform:translateX(44px)}}
+#hint{font-size:21px;font-weight:700}#tBest{margin-top:6px;font-size:17px;opacity:.72}
+/* end */
+#end{background:linear-gradient(#0000,#0000 34%,#050302b0 78%,#050302d9)}
+#card{position:absolute;left:24px;right:24px;bottom:calc(var(--b) + 40px);text-align:center;text-shadow:0 2px 20px #000}
+#eTitle{font-size:33px;font-weight:700}#eBig{font-size:min(36vw,150px);line-height:.86;font-weight:900;font-variant-numeric:tabular-nums}#end[data-win=true] #eBig{color:#cfeeff;text-shadow:0 0 44px #5cc3ff88,0 2px 20px #000}#end[data-win=false] #eBig{color:#ffb489}
+#eSub{font-size:22px}#eRec{color:var(--cold);font-size:23px;font-weight:800;min-height:1.3em;margin-top:4px}#eStat,#eBest{font-size:17px;opacity:.75}#again{margin-top:20px;font-size:23px;font-weight:700;animation:pulse 1.5s ease-in-out infinite alternate}@keyframes pulse{to{opacity:.45}}
+#pause{display:grid;place-items:center;background:#0508;font-size:26px;font-weight:700}
+#load{display:grid;place-content:center;justify-items:center;gap:16px;background:#0a0604;font-size:21px}#load div:nth-child(2){width:min(56vw,240px);height:3px;border-radius:3px;background:#ffffff22;overflow:hidden}#bar{height:100%;transform-origin:0 0;transform:scaleX(0);background:linear-gradient(90deg,#ff7a3c,#8fd3ff);transition:transform .2s}#errD{font-size:16px;opacity:.75;max-width:min(80vw,420px);text-align:center;overflow-wrap:anywhere}#retry{display:none;pointer-events:auto;min-height:48px;padding:0 28px;border:1.5px solid var(--cold);border-radius:14px;background:none;color:var(--ice);font:inherit}[data-mode=error] #retry{display:block}[data-mode=error] #load div{display:none}
+#snd{position:absolute;top:calc(var(--t) + 8px);left:calc(var(--l) + 8px);width:46px;height:46px;border:0;background:none;color:var(--ice);opacity:.6;display:grid;place-items:center;z-index:5;cursor:pointer}#snd:focus-visible{outline:2px solid var(--cold);border-radius:12px}#snd svg{width:24px;height:24px;filter:drop-shadow(0 1px 5px #000)}#snd[aria-pressed=true] .w{display:none}#snd[aria-pressed=false] .x{display:none}[data-mode=load] #snd,[data-mode=error] #snd{display:none}
+#fps{position:absolute;left:12px;bottom:calc(var(--b) + 8px);font:12px ui-monospace,monospace;opacity:.8;z-index:9;pointer-events:none}
+@media (min-aspect-ratio:1/1){#rail{right:calc(var(--r) + 34px)}#title h1{font-size:19vh;top:9%}#title h1 span{display:inline}#goal{top:calc(9% + 19vh)}#card{bottom:5vh}#eBig{font-size:20vh}}
+@media (prefers-reduced-motion:reduce){#swipe .k,#again,#num{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="gl"></canvas></div>
+<div id="hud" class="layer" data-lv="ok" aria-hidden="true"><div id="num"><span id="pct">100</span><i>%</i></div><div id="clock"><span id="time">60</span></div>
+<div id="rail"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M20.700 7 3.300 17M9 3.500l3 3 3-3M9 20.500l3-3 3 3M3.500 11l4.100-1.100L6.500 5.800M20.500 13l-4.100 1.100 1.100 4.100M20.500 11l-4.100-1.100 1.100-4.100M3.500 13l4.100 1.100-1.100 4.100"/></svg><div id="mark"><b></b></div></div><div id="pops"></div></div>
+<div id="title" class="layer"><h1 aria-label="Don't Melt"><span>Don't </span><span class="m">Melt</span></h1><p id="goal"></p>
+<div class="foot"><svg id="swipe" viewBox="0 0 150 34" fill="none" stroke="#dff3ff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 10 6 17l8 7M136 10l8 7-8 7" opacity=".7"/><path d="M22 17h106" opacity=".22"/><g class="k"><rect x="64" y="6" width="22" height="22" rx="6" fill="#dff3ff" stroke="none"/></g></svg><p id="hint"></p><p id="tBest"></p></div></div>
+<div id="end" class="layer"><div id="card" role="status"><p id="eTitle"></p><p id="eBig"></p><p id="eSub"></p><p id="eRec"></p><p id="eStat"></p><p id="eBest"></p><p id="again"></p></div></div>
+<div id="pause" class="layer"><p id="pauseT"></p></div>
+<div id="load" class="layer"><p id="loadT"></p><div><div id="bar"></div></div><p id="errD"></p><button id="retry" type="button"></button></div>
+<button id="snd" type="button" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 19V5L7.500 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path class="x" d="m16 9.500 5 5M21 9.500l-5 5"/></svg></button>
+<script type="module">
+globalThis.DM_BASE = new URL('./public/assets/', document.baseURI).href;
+const { start } = await import('./src/main.js'); start();
+</script>
+</body>
+</html>

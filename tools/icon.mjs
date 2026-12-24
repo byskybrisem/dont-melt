@@ -1,0 +1,5 @@
+// App icon candidates: the game's own ice and kitchen, framed by hand. node tools/icon.mjs <out prefix> <variant>
+import { boot, shot, play, advance } from '../tests/harness.mjs'; import { G } from '../src/render/gfx.js';
+const V = { a: { seed: 8, d: 214, p: [.9, 1.5, 3.0], l: [-.02, .62, 0], f: 40, m: .85 }, b: { seed: 5, d: 210, p: [.75, 1.45, 3.0], l: [-.02, .62, 0], f: 40, m: .8 }, c: { seed: 8, d: 212, p: [.2, 1.55, 3.1], l: [0, .60, 0], f: 38, m: .8 }, d: { seed: 5, d: 288, p: [.5, 1.5, 3.1], l: [0, .60, 0], f: 39, m: .8 } };
+const [, , out, k] = process.argv, v = V[k], c = await boot(1024, 1024, 1); const g = play(c, v.seed); advance(c, g, v.d); g.sim.m = v.m; c.view.update(g.sim, 1 / 60, g.time);
+const I = c.view.ice.mesh.position, C = c.view.cam; C.position.set(I.x + v.p[0], v.p[1], I.z + v.p[2]); C.fov = v.f; C.lookAt(I.x + v.l[0], v.l[1], I.z + v.l[2]); C.updateProjectionMatrix(); C.updateMatrixWorld(); G.uCam.value.copy(C.position); await shot(c, `${out}_${k}.jpg`); process.exit(0);
