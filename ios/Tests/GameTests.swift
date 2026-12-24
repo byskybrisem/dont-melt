@@ -33,7 +33,7 @@ final class GameTests: XCTestCase {
         XCTAssertEqual(n, 0, "nothing may come from the network")
         let e = try await js("const g=DM.view.R.getContext();DM.view.render();return g.getError()") as? Int
         XCTAssertEqual(e, 0, "GL error")
-        note("graphics", "\(s["caps"] ?? "?") size \(s["px"] ?? "?") tier \(s["tier"] ?? "?") stats \(s["stats"] ?? "?")")
+        note("graphics", try await js("const s=DM.state;return JSON.stringify({caps:s.caps,px:s.px,css:[innerWidth,innerHeight],tier:s.tier,stats:s.stats,safeTop:getComputedStyle(document.getElementById('num')).top})") as? String ?? "?")
     }
 
     func test2_PauseAndResume() async throws {

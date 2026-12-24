@@ -48,6 +48,7 @@ jobs:
         run: |
           xcrun xcresulttool export attachments --path out/r.xcresult --output-path out/shots || true
           tail -80 test.log > out/test-tail.log || true
+          python3 ios/ci/thumbs.py out/shots
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: 'test-${{ matrix.part }}', path: "out/shots\nout/test-tail.log", retention-days: 14 }
