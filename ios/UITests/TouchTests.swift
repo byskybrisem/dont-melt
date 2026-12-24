@@ -45,7 +45,7 @@ final class TouchTests: XCTestCase {
     }
 
     private func store(_ lang: String) {
-        open("seed=5&lang=\(lang)&bot=0&tier=5")
+        open("seed=5&lang=\(lang)&bot=0&tier=3")
         wait(150, "title") { $0[0] == "title" }
         sleep(2); shot("\(lang)-1-title")
         at(0.5, 0.75).tap()

@@ -17,10 +17,11 @@ Ortam: Node + jsdom + yazılımsal WebGL2 (ANGLE/llvmpipe). Bu gerçek bir taray
 ## iOS turu (24 Aralık, commit sonrası)
 - Oyun testi HDR ve yedek (8 bit, MSAA kapalı) çizimde: 21/21 ve 21/21. WebGL2 yoksa: anlaşılır hata ekranı ve "Tekrar dene" düğmesi (`tests/nogl.test.mjs`, 2/2).
 - Çizim sırasında GL hatası: 0 (4 ayrı noktada).
-- Swift dosyaları: yalnız sözdizimi denetlendi. Xcode derlemesi, simülatör ve XCTest henüz ÇALIŞTIRILMADI (Mac gerekiyor).
+- Swift: Xcode 26.6 ile derlendi, Release arşivi arm64, 16 MB, en az iOS 16.4.
+- iPhone 17 Pro Max simülatörü (iOS 26.5): uygulama içi testler 6/6 (ağsız açılış, GL hatası 0, duraklatma, ısı sınırı, tam tur, kayıt), gerçek dokunuş testleri 2/2 (başlatma, sürükleme, arka plandan dönüş, erime, yeniden açılışta rekor; HDR'siz yedek).
+- Tam tur simülatörde 53,6 sn oyun süresi, %60 buz; kare süresi ortanca 30 ms, p95 67 ms. Bu bir bulut Mac'in değeri, telefonun değil.
 
 ## Doğrulanmayanlar
-- Gerçek tarayıcı (Safari/Chrome) ve gerçek iPhone: çalıştırılmadı. `tests/browser.mjs` yazıldı, hiç koşulmadı.
+- Gerçek iPhone: çalıştırılmadı. Masaüstü tarayıcı testi (`tests/browser.mjs`) hiç koşulmadı.
 - Gerçek kare hızı, ısınma ve pil. Telefonda sayfa `#fps` ile açılınca kare hızı görünür.
-- iOS'ta ses, güvenli alan ve dokunma hissi. Arayüz yerleşimi yalnız ayrı bir CSS motorunda kontrol edildi.
-- Rekorun sayfa yeniden açıldıktan sonra da görünmesi (yalnız kaydedildiği test edildi).
+- Ses, titreşim ve dokunma hissi (simülatör bunları göstermez).
