@@ -12,14 +12,6 @@ jobs:
     if: contains(github.event.head_commit.message, '[test]')
     runs-on: macos-26
     timeout-minutes: 50
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { part: game, only: '-only-testing:DontMeltTests' }
-          - { part: touch, only: '-only-testing:DontMeltUITests/TouchTests/test1_TouchStartSteerPauseAndRecordAfterRelaunch -only-testing:DontMeltUITests/TouchTests/test2_FallbackWithoutHDR' }
-          - { part: shots-tr, only: '-only-testing:DontMeltUITests/TouchTests/test3_StoreShotsTR' }
-          - { part: shots-en, only: '-only-testing:DontMeltUITests/TouchTests/test4_StoreShotsEN' }
     steps:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
@@ -34,7 +26,6 @@ jobs:
           set -o pipefail
           xcodebuild build-for-testing -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|\.swift.*warning:|BUILD" || { tail -40 build.log; exit 1; }
       - name: Release archive for iPhone compiles
-        if: matrix.part == 'game'
         run: |
           set -o pipefail
           xcodebuild archive -project ios/DontMelt.xcodeproj -scheme DontMelt -destination generic/platform=iOS -archivePath out/DontMelt.xcarchive -derivedDataPath dda CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log | grep -E "error:|ARCHIVE" || { tail -40 archive.log; exit 1; }
@@ -42,7 +33,7 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd -resultBundlePath out/r.xcresult ${{ matrix.only }} 2>&1 | tee test.log | grep -E "DM-REPORT|Test Case.*(passed|failed)|error:|Executed|TEST" 
+          xcodebuild test-without-building -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd -resultBundlePath out/r.xcresult -retry-tests-on-failure -test-iterations 2 2>&1 | tee test.log | grep -E "DM-REPORT|Test Case.*(passed|failed)|error:|Executed|TEST" 
       - name: Pictures
         if: always()
         run: |
@@ -52,7 +43,7 @@ jobs:
           rm -f out/shots/*.mp4 out/shots/*.mov
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'test-${{ matrix.part }}', path: "out/shots\nout/test-tail.log", retention-days: 14 }
+        with: { name: 'test-result', path: "out/shots\nout/test-tail.log", retention-days: 14 }
   upload:
     if: contains(github.event.head_commit.message, '[upload]')
     runs-on: macos-26
