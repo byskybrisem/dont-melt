@@ -17,7 +17,9 @@ uniform vec4 uHot[NH]; uniform vec3 uHotC[NH];
 vec3 hotLight(vec3 P,vec3 N){ vec3 s=vec3(0.); for(int i=0;i<NH;i++){ vec3 L=uHot[i].xyz-P; float d2=dot(L,L),r=uHot[i].w; float a=1./(1.+d2/(r*r)); s+=uHotC[i]*a*a*(.35+.65*max(dot(N,L)/sqrt(d2+.05),0.)); } return s; }
 `;
 export const FOG = /* glsl */`
-uniform vec3 uFogA,uFogB; uniform float uFogD; uniform vec3 uCam;
+uniform vec3 uFogA,uFogB; uniform float uFogD; uniform vec3 uCam; uniform vec4 uSeen;
+// steam between the camera and the ice thins out, so the player always sees where they are
+float seeIce(vec3 P){ vec3 a=uSeen.xyz-uCam; float D=length(a); a/=D; vec3 q=P-uCam; float t=dot(q,a); float r=length(q-a*t)*D/max(t,.4); return 1.-uSeen.w*.86*smoothstep(2.3,.7,r)*smoothstep(D-.3,D-1.5,t); }
 vec3 fog(vec3 c,vec3 P){ vec3 v=P-uCam; float d=length(v); float f=1.-exp(-pow(d*uFogD,1.7)); vec3 dir=v/d; float g=exp(-14.*dot(vec2(dir.x,dir.y-.015),vec2(dir.x,(dir.y-.015)*1.6))); return mix(c,mix(uFogA,uFogB,g),f); }
 `;
 export const BLACKBODY = /* glsl */`

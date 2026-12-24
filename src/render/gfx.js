@@ -4,7 +4,7 @@ export { THREE };
 export const V3 = THREE.Vector3, V4 = THREE.Vector4;
 // frame-wide uniforms shared by reference
 export const G = {
-  uTime: { value: 0 }, uCam: { value: new V3() }, uClip: { value: 0 }, uFogA: { value: new THREE.Color(.012, .008, .006) }, uFogB: { value: new THREE.Color(.10, .055, .028) }, uFogD: { value: .0165 },
+  uTime: { value: 0 }, uCam: { value: new V3() }, uSeen: { value: new V4(0, .6, 0, 0) }, uClip: { value: 0 }, uFogA: { value: new THREE.Color(.012, .008, .006) }, uFogB: { value: new THREE.Color(.10, .055, .028) }, uFogD: { value: .0165 },
   uHot: { value: Array.from({ length: 6 }, () => new V4(0, -50, 0, 1)) }, uHotC: { value: Array.from({ length: 6 }, () => new V3()) }, uFlick: { value: 1 },
 };
 export function mat(vs, fs, uniforms, opt = {}) {
