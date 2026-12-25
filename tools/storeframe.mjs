@@ -1,2 +1,0 @@
-// 1320x2868 frames for the store drafts: node tools/storeframe.mjs <out.png-less prefix> <seed> <d|title>
-import { boot, shot, play, advance } from '../tests/harness.mjs'; const [, , out, seed, d] = process.argv; const c = await boot(440, 956, 3), g = play(c, +seed); if (d === 'title') { c.view.mode = 'title'; c.view.snap = true; g.sim.d = 0; for (let i = 0; i < 20; i++) c.view.update(g.sim, 1 / 60, g.time += 1 / 60); } else advance(c, g, +d); await shot(c, `${out}.jpg`); process.exit(0);

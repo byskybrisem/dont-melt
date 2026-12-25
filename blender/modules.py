@@ -297,7 +297,7 @@ def F():
     for x in(-3,3): k.box((x,19,11.95),(.5,13,.1),'led_cold',.0,w=.5); k.lights.append(dict(t='area',p=(x,19,11.8),sx=.6,sy=13,e=3.0,c=COLD))
     # ice blocks heaps
     for i in range(16):
-        s=k.rng.uniform(.4,.9); sg=k.rng.choice((-1,1)); k.box((sg*k.rng.uniform(3.0,3.9),k.rng.uniform(12,24),s/2),(s,s,s),'ice_prop',s*.16,k.rng.uniform(0,3),w=2)
+        s=k.rng.uniform(.4,.9); sg=k.rng.choice((-1,1)); k.round_box((sg*k.rng.uniform(3.0,3.9),k.rng.uniform(12,24),s/2),(s,s,s),'ice_prop',s*.17,k.rng.uniform(0,3),w=2,wob=.03)
     k.pendant(-1.3,3.2,7.4,1.15,'copper',17,w=1.6,light=.75)
     return k
 ALL=dict(A1=A1,A2=A2,B1=B1,B2=B2,C1=C1,C2=C2,F=F)

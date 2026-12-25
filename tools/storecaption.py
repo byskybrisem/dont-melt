@@ -1,9 +1,9 @@
-# caption over a store frame, in the game's own typeface. Draft art: the final set comes from the simulator.
+# caption over a store frame, in the game own typeface. Frames: node tests/look.mjs /tmp/st/x 3 level:33 cherry 62 (1320x2868), named 1.jpg to 5.jpg. Draft art.
 import re, base64, io, sys; from fontTools.ttLib import TTFont; from fontTools.varLib.instancer import instantiateVariableFont; from PIL import Image, ImageDraw, ImageFont, ImageFilter
 css = open('src/font.css').read(); fonts = []
 for b in re.findall(r'base64,([A-Za-z0-9+/=]+)', css): f = TTFont(io.BytesIO(base64.b64decode(b))); f = instantiateVariableFont(f, {'wght': 800}) if 'fvar' in f else f; f.flavor = None; o = io.BytesIO(); f.save(o); fonts.append((set(f.getBestCmap()), o.getvalue()))
 def pick(ch, size): return ImageFont.truetype(io.BytesIO(next((d for m, d in fonts if ord(ch) in m), fonts[0][1])), size)
-T = {'tr': ['Sıcak mutfakta\nbir buz küpüsün', 'Alevlerden kaç', 'Isı perdesinde\nboşluğu bul', 'Her saniye\nküçülüyorsun', '60 saniyede\ndondurucuya ulaş'], 'en': ['You are an ice cube\nin a hot kitchen', 'Dodge the flames', 'Find the gap\nin the heat', 'You shrink\nevery second', 'Reach the freezer\nin 60 seconds']}
+T = {'tr': ['Sıcak mutfakta\nbir buz küpüsün', 'Alevlerden kaç', 'Beş mutfak,\nkırk bölüm', 'İçinde ne donmuş?', 'Erimeden\ndondurucuya ulaş'], 'en': ['You are an ice cube\nin a hot kitchen', 'Dodge the flames', 'Five kitchens,\nforty levels', 'What is frozen\ninside?', 'Reach the freezer\nbefore you melt']}
 S = 150
 for lang, caps in T.items():
     for i, cap in enumerate(caps):

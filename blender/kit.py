@@ -11,6 +11,22 @@ class Kit:
         b=s.n; s.V.append(np.asarray(verts,float)); s.n+=len(verts)
         for f in faces: s.F.append([i+b for i in f]); s.M.append(mat); s.W.append(w or s.w)
     # ---- primitives
+    def round_box(s, c, size, mat, r, rot=0.0, w=None, wob=.0, seg=5):
+        """box with truly round edges (a cube of ice, not a crate): each face is a grid pushed onto the rounded surface"""
+        h=np.array(size)/2; g=[]; inner=h-r
+        t=np.concatenate([-1-np.tan(np.linspace(1,0,seg)*math.pi/4)*1.0, 1+np.tan(np.linspace(0,1,seg)*math.pi/4)]); n=len(t); V=[]; F=[]
+        ph=s.rng.uniform(0,6.28) if wob else 0
+        for a in range(3):
+            for sg in(-1,1):
+                o=[i for i in range(3) if i!=a]; b0=len(V)
+                for u in t:
+                    for v in t:
+                        d=np.zeros(3); d[a]=sg; d[o[0]]=np.sign(u)*(abs(u)-1); d[o[1]]=np.sign(v)*(abs(v)-1); q=np.zeros(3); q[a]=sg*inner[a]; q[o[0]]=np.sign(u)*inner[o[0]]; q[o[1]]=np.sign(v)*inner[o[1]]
+                        q=q+d/np.linalg.norm(d)*r; V.append(q*(1+wob*np.sin(q[[1,2,0]]*5/h[0]*.6+ph)))
+                for i in range(n-1):
+                    for j in range(n-1):
+                        k=[b0+i*n+j,b0+(i+1)*n+j,b0+(i+1)*n+j+1,b0+i*n+j+1]; P=[V[m] for m in k]; nn=np.cross(P[1]-P[0],P[2]-P[0]); F.append(k if np.dot(nn,sum(P))>0 else k[::-1])
+        V=np.array(V); ca,sa=math.cos(rot),math.sin(rot); V=np.stack([V[:,0]*ca-V[:,1]*sa,V[:,0]*sa+V[:,1]*ca,V[:,2]],1)+np.array(c); s.add(V,F,mat,w)
     def box(s, c, size, mat, bev=0.03, rot=0.0, tilt=None, w=None):
         hx,hy,hz=[max(q/2,1e-4) for q in size]; b=min(bev,hx*.9,hy*.9,hz*.9)
         vs=[];idx={}

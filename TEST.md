@@ -1,27 +1,21 @@
-# Doğrulama özeti (24 Aralık 2026, prototip 1)
+# Doğrulama özeti (25 Aralık 2026, tam oyun)
 
-Ortam: Node + jsdom + yazılımsal WebGL2 (ANGLE/llvmpipe). Bu gerçek bir tarayıcı DEĞİL ve hızı telefonu temsil etmez.
+| Kontrol | Ortam | Sonuç |
+|---|---|---|
+| `tests/browser.mjs dist`: açılış, dokunma, erime, duraklatma, kaybetme, tek dokunuşla yeniden başlama, kazanma, yıldız ve kristal kaydı, harita, küp alma, hediye, görev, ayar, dil, sıfırlama, sonsuz mod, ikinci şans, paylaşma görseli, günlük koşu, klavye, fare, beş mutfak, dört ekran boyu | Gerçek Chromium 158, 440×956, gerçek dokunma olayları, yazılımsal çizim | 54/54 |
+| `tests/level.test.mjs`: her desen ve parkur geçilebilir | Node | geçti; dikkatli bot 24/24, insan gibi oynayan bot 24/24 (ortalama %46 buz), dağınık bot 3/24 |
+| `tools/levels.mjs`: 40 bölümün her biri | Node | hepsi geçilebilir, insan gibi oynayan bot her birinde 5/5 |
+| `tests/save.test.mjs`: yıldız, görev, hediye, satın alma, ikinci şans, bozuk kayıt | Node | geçti |
+| `tests/nogl.test.mjs`: WebGL2 yoksa anlaşılır hata ekranı | jsdom | geçti |
+| Swift derlemesi ve imzasız Release arşivi | GitHub Mac, Xcode 26 | geçti |
+| Uygulama içi testler: ağsız açılış, GL hatası 0, duraklatma, ısı sınırı, tam tur + kayıt + iPhone paylaşma ekranı, beş mutfak | iPhone Pro Max simülatörü | 7/7 |
+| Gerçek dokunuş testleri: açılış, geçme, oynama, sürükleme, arka plandan dönüş, yeniden açılışta ilerleme, HDR'siz yedek, TR/EN mağaza ekranları | iPhone Pro Max simülatörü | 4/4 |
 
-| Kontrol | Sonuç |
-|---|---|
-| `tests/app.test.mjs dist` (yükleme, dokunuşla başlama, sürükleme, sürekli erime, çarpma, duraklatma, kaybetme, tek dokunuşla yeniden başlama, dondurucuya tam tur, rekor kaydı, klavye, fare, ses düğmesi) | 21/21 |
-| Aynı testin `?lang=en` koşusu | 18/21; kalan 3 kontrol Türkçe metin arıyor, oyun akışı aynı |
-| `tests/level.test.mjs 3000` | 3000 parkurda geçilemeyen 0, en dar koridor 0,50 birim, tur başına 34–44 engel |
-| Dikkatli bot | 60/60 kazandı, ortalama %58 buz, 53,6 sn |
-| Dağınık bot | 60/60 kazandı, ortalama %42 buz, 2,5 çarpma |
-| Hiç dokunmayan bot | 0/60, yolun yaklaşık %29'unda eridi |
-| Çizim yükü | kare başına 52–94 çizim çağrısı, 460–965 bin üçgen (tüm geçişler toplamı) |
-| İndirme | yaklaşık 14 MB, 67 dosya |
-| Doku belleği | yaklaşık 215 MB (hesap, ölçüm değil) |
-
-## iOS turu (24 Aralık, commit sonrası)
-- Oyun testi HDR ve yedek (8 bit, MSAA kapalı) çizimde: 21/21 ve 21/21. WebGL2 yoksa: anlaşılır hata ekranı ve "Tekrar dene" düğmesi (`tests/nogl.test.mjs`, 2/2).
-- Çizim sırasında GL hatası: 0 (4 ayrı noktada).
-- Swift: Xcode 26.6 ile derlendi, Release arşivi arm64, 16 MB, en az iOS 16.4.
-- iPhone 17 Pro Max simülatörü (iOS 26.5): uygulama içi testler 6/6 (ağsız açılış, GL hatası 0, duraklatma, ısı sınırı, tam tur, kayıt), gerçek dokunuş testleri 2/2 (başlatma, sürükleme, arka plandan dönüş, erime, yeniden açılışta rekor; HDR'siz yedek).
-- Tam tur simülatörde 53,6 sn oyun süresi, %60 buz; kare süresi ortanca 30 ms, p95 67 ms. Bu bir bulut Mac'in değeri, telefonun değil.
+- 60 saniyelik parkur simülatörde 53,0 sn sürdü, %63 buzla bitti; kare süresi ortanca 22 ms, p95 50 ms (en düşük kalite kademesi). Bu bulut Mac'in değeri, telefonun değil.
+- Çizim yükü: kare başına 45–107 çizim çağrısı, 0,25–1,4 milyon üçgen (tüm geçişler toplamı). Aynı anda en çok üç mutfak bellekte tutulur.
+- İndirme: 23 MB, 137 dosya; ilk açılışta yalnız ortak dosyalar ve açık mutfak iner.
 
 ## Doğrulanmayanlar
-- Gerçek iPhone: çalıştırılmadı. Masaüstü tarayıcı testi (`tests/browser.mjs`) hiç koşulmadı.
-- Gerçek kare hızı, ısınma ve pil. Telefonda sayfa `#fps` ile açılınca kare hızı görünür.
-- Ses, titreşim ve dokunma hissi (simülatör bunları göstermez).
+- Gerçek iPhone: çalıştırılmadı. Kare hızı, ısınma, pil, ses, titreşim ve dokunma hissi bilinmiyor. Sayfa `#fps` ile açılınca kare hızı görünür.
+- Zorluk ve ilgi gerçek oyuncuyla ölçülmedi; bölümler botlarla ayarlandı.
+- Fotoğraflar'a kaydetme izni ve paylaşma hedefleri elle denenmedi; yalnız paylaşma ekranının açıldığı görüldü.
