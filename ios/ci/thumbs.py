@@ -7,6 +7,7 @@ if os.path.exists(m):
         for a in t['attachments']:
             f = os.path.join(d, a['exportedFileName'])
             if f.endswith('.png'):
-                subprocess.run(['sips', '-Z', '960', '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', f, '--out', '/tmp/t.jpg'], stdout=subprocess.DEVNULL)
+                full = a['suggestedHumanReadableName'].startswith('shop-tr')  # App Review wants this one in full size
+                subprocess.run(['sips', '-Z', '2868' if full else '960', '-s', 'format', 'jpeg', '-s', 'formatOptions', '60', f, '--out', '/tmp/t.jpg'], stdout=subprocess.DEVNULL)
                 b = base64.b64encode(open('/tmp/t.jpg', 'rb').read()).decode(); n = a['suggestedHumanReadableName'].split('_')[0]
                 for i in range(0, len(b), 4000): print(f'THUMB {n} {b[i:i+4000]}')
