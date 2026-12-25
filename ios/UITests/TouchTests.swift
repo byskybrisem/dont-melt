@@ -1,3 +1,4 @@
+import StoreKitTest
 import XCTest
 
 /// Real touches through the system, plus the App Store screenshots.
@@ -53,6 +54,28 @@ final class TouchTests: XCTestCase {
         press("Play")
         wait(20, "run") { $0[0] == "run" }
         shot("fallback")
+    }
+
+    /// The shop with real touches and Xcode's test store; also the picture App Review asks for with each product.
+    func test5_ShopByTouch() throws {
+        let s = try SKTestSession(contentsOf: XCTUnwrap(Bundle(for: TouchTests.self).url(forResource: "DontMelt", withExtension: "storekit")))
+        s.resetToDefaultState(); s.disableDialogs = true; s.clearTransactions()
+        open("fresh=1&skip=1&done=12&lang=tr&tier=1")
+        wait(150, "home") { $0[0] == "home" }
+        press("Kristal 0"); wait(10, "shop") { $0[6] == "shop" }
+        let b = app.webViews.buttons.matching(NSPredicate(format: "label CONTAINS '39,99'")).firstMatch
+        XCTAssertTrue(b.waitForExistence(timeout: 30), "price from the store")
+        sleep(1); shot("shop-tr")
+        b.tap()
+        wait(30, "500 crystals") { $0[8] == "500" }
+        sleep(1); shot("shop-bought")
+        app.terminate()
+        open("skip=1&done=12&lang=en&tier=1")
+        wait(150, "home") { $0[0] == "home" }
+        XCTAssertEqual(fields()[8], "500", "bought crystals must survive a relaunch, and only once")
+        press("Crystals 500"); wait(10, "shop") { $0[6] == "shop" }
+        sleep(2); shot("shop-en")
+        s.clearTransactions()
     }
 
     private func store(_ lang: String, _ play: String) {

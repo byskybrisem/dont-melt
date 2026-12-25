@@ -2,7 +2,7 @@
 import { THREE, tex } from './render/gfx.js';
 export const PROPS = ['skillet', 'firepan', 'coil', 'nozzle', 'vent', 'gantry', 'rails'];                                  // atlas P
 export const PROPS2 = ['cleaver', 'board', 'kettle', 'crane', 'butter', 'popsicle', 'caramel', 'teppan'];                   // atlas Q
-export const INSIDE = ['lemon', 'cherry', 'mint', 'berry', 'olive', 'straw', 'chili', 'rose', 'duck', 'ring', 'star', 'ember', 'fish', 'mammoth'];
+export const INSIDE = ['lemon', 'cherry', 'mint', 'berry', 'olive', 'straw', 'chili', 'rose', 'duck', 'ring', 'star', 'ember', 'fish', 'mammoth', 'crown', 'rocket', 'dino', 'astro'];
 export const SURFACE = { A: 'wood', B: 'steel', C: 'stone', D: 'marble', E: 'lacquer', F: 'frost' };
 const run = (jobs, onProgress) => { const n = jobs.length; let done = 0; return Promise.all(jobs.map(j => j.then(() => onProgress(++done / n)))); };
 function moduleJobs(io, A, m, aniso) { const T = (key, file, o) => io.image(file).then(t => { A.tex[key] = tex(t, o); }); return [T(m, m + '.webp', { aniso }), T(m + '_t', m + '_t.webp', { aniso: 2 }), T(m + '_e', m + '_e.webp', { mip: false }).then(() => { A.tex[m + '_e'].wrapS = THREE.RepeatWrapping; }), io.json(m + '.json').then(b => { A.bin[m] = b; })]; }

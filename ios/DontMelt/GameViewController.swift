@@ -8,6 +8,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     private(set) var fatalMessage: String?
     private let haptics = Haptics()
     private let store = GameStore()
+    let shop = Shop()
     private var crashes = 0
     private var memoryTight = false
     private var ready = false
@@ -22,6 +23,11 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         view.backgroundColor = UIColor(named: "LaunchBackground")
         // ambient: follows the silent switch and leaves the player's own music running
         try? AVAudioSession.sharedInstance().setCategory(.ambient)
+        shop.controller = self
+        shop.send = { [weak self] m in
+            guard let d = try? JSONSerialization.data(withJSONObject: m), let j = String(data: d, encoding: .utf8) else { return }
+            self?.run("globalThis.DMApp?.shop(\(j))")
+        }
         makeWebView()
         let nc = NotificationCenter.default
         nc.addObserver(self, selector: #selector(limitsChanged), name: ProcessInfo.thermalStateDidChangeNotification, object: nil)
@@ -133,6 +139,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
     // iOS stopped the page's process, usually for memory. Reload lighter; after three times leave a button instead of looping.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
         ready = false
+        shop.pageGone()
         memoryTight = true
         crashes += 1
         if crashes <= 3 { rebuild() } else { showRetry() }
@@ -172,6 +179,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         case "haptic": if let k = m["kind"] as? String { haptics.play(k) }
         case "store": if let k = m["key"] as? String, let v = m["value"] as? String { store.set(k, json: v) }
         case "share": share(m)
+        case "shop": shop.handle(m)
         case "ready": ready = true; readyInfo = m; pushLimit()
         case "fatal": fatalMessage = m["message"] as? String
         default: break

@@ -1,0 +1,117 @@
+{
+  "identifier": "D0E7A11C",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "99.99",
+      "familyShareable": false,
+      "internalID": "D0E7A110",
+      "localizations": [
+        {
+          "description": "Taç, roket, dinozor ve astronot küpü",
+          "displayName": "Özel Küpler",
+          "locale": "tr"
+        },
+        {
+          "description": "Crown, rocket, dinosaur and astronaut",
+          "displayName": "Special Cubes",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.lvstedy.dontmelt.cubes.special",
+      "referenceName": "Special Cubes",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "129.99",
+      "familyShareable": false,
+      "internalID": "D0E7A111",
+      "localizations": [
+        {
+          "description": "Kristaller ikiye katlanır, yeniden don bedava",
+          "displayName": "Çifte Kristal",
+          "locale": "tr"
+        },
+        {
+          "description": "Crystals count twice, refreeze is free",
+          "displayName": "Double Crystals",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.lvstedy.dontmelt.crystals.double",
+      "referenceName": "Double Crystals",
+      "type": "NonConsumable"
+    },
+    {
+      "displayPrice": "39.99",
+      "familyShareable": false,
+      "internalID": "D0E7A112",
+      "localizations": [
+        {
+          "description": "Küp açmak ve yeniden donmak için",
+          "displayName": "500 Kristal",
+          "locale": "tr"
+        },
+        {
+          "description": "For cubes and second chances",
+          "displayName": "500 Crystals",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.lvstedy.dontmelt.crystals.500",
+      "referenceName": "500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "99.99",
+      "familyShareable": false,
+      "internalID": "D0E7A113",
+      "localizations": [
+        {
+          "description": "Küp açmak ve yeniden donmak için",
+          "displayName": "1500 Kristal",
+          "locale": "tr"
+        },
+        {
+          "description": "For cubes and second chances",
+          "displayName": "1500 Crystals",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.lvstedy.dontmelt.crystals.1500",
+      "referenceName": "1500 Crystals",
+      "type": "Consumable"
+    },
+    {
+      "displayPrice": "199.99",
+      "familyShareable": false,
+      "internalID": "D0E7A114",
+      "localizations": [
+        {
+          "description": "Küp açmak ve yeniden donmak için",
+          "displayName": "4000 Kristal",
+          "locale": "tr"
+        },
+        {
+          "description": "For cubes and second chances",
+          "displayName": "4000 Crystals",
+          "locale": "en_US"
+        }
+      ],
+      "productID": "com.lvstedy.dontmelt.crystals.4000",
+      "referenceName": "4000 Crystals",
+      "type": "Consumable"
+    }
+  ],
+  "settings": {
+    "_failTransactionsEnabled": false,
+    "_locale": "tr",
+    "_storefront": "TUR",
+    "_storeKitErrors": []
+  },
+  "subscriptionGroups": [],
+  "version": {
+    "major": 3,
+    "minor": 0
+  }
+}

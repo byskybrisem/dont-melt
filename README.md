@@ -1,6 +1,6 @@
 # DON'T MELT
 
-Canlıymış gibi kayan bir buz küpünü sıcak mutfak tezgâhlarından dondurucuya ulaştırdığın 3B mobil oyun. Tek parmak, internetsiz. Hesap, sunucu, reklam, satın alma ve izleme yok; ilerleme yalnız cihazda durur.
+Canlıymış gibi kayan bir buz küpünü sıcak mutfak tezgâhlarından dondurucuya ulaştırdığın 3B mobil oyun. Tek parmak, internetsiz. Hesap, sunucu, reklam ve izleme yok; ilerleme yalnız cihazda durur. iPhone uygulamasında isteğe bağlı satın alma var.
 
 ## Çalıştırma
 Derleme adımı yok. Klasörü herhangi bir statik sunucudan aç: `npx http-server . -p 8080` → `http://localhost:8080`. (Dosyaya çift tıklamak yetmez, modüller http ister.)
@@ -11,6 +11,7 @@ Derleme adımı yok. Klasörü herhangi bir statik sunucudan aç: `npx http-serv
 - **40 bölüm, 5 mutfak:** Ahşap Mutfak, Çelik Hat, Taş Servis, Pastane, Gece Pazarı. Her bölümde üç yıldız: dondurucuya ulaş, yeterince buzla bitir, kristalleri topla. Son mutfaklar yıldızla açılır.
 - **Sonsuz mod** gitgide hızlanır. **Günün koşusu** herkese aynı parkurdur, 60 saniye.
 - **15 küp:** içine donmuş bir şey olan buzlar; kristalle ya da yıldızla açılır, oynanışı değiştirmez. Eriyince içindeki tezgâhta kalır.
+- **Dükkân (yalnız iPhone):** Özel Küpler ve Çifte Kristal bir kez alınır, kristaller tükenir. Ürünler tek yerde durur: `src/meta/shop.js`; `node tools/products.mjs` test mağazasını ve `store/URUNLER.md` listesini ondan üretir. 40 bölümün hepsi ödemeden biter.
 - Günlük hediye, üçlü görevler, koşu başına bir kez "yeniden don", paylaşma görseli.
 - Tek parmak sürükle, fareyi oynat ya da ← → / A D. Boşluk/Enter: başla, yeniden başla.
 - Buz sürekli erir; çarpma ve sıcak yüzey daha çok eritir. Kırık buz büyütür, dondurma dört saniye korur, tereyağı hızlandırır, kıl payı geçiş biraz buz geri verir.
@@ -21,7 +22,8 @@ Derleme adımı yok. Klasörü herhangi bir statik sunucudan aç: `npx http-serv
 |---|---|
 | `src/core/` | Oyun kuralları: ayarlar, parkur, bölümler, simülasyon. DOM ve çizim bilmez, başka kabuğa olduğu gibi taşınır |
 | `src/render/` | Three.js sahnesi: `world` pişmiş mutfak + tezgâh, `ice` buz gölgelendiricisi, `hazards`, `fx` su izi/buhar/alev, `post`, `view` kare akışı |
-| `src/meta/` | Kayıt, yıldızlar, küpler, görevler, TR/EN metinler |
+| `src/meta/` | Kayıt, yıldızlar, küpler, görevler, satılan ürünler, TR/EN metinler |
+| `src/shop.js`, `ios/DontMelt/Shop.swift` | Satın almanın sayfa ve StoreKit 2 tarafı |
 | `src/main.js`, `src/ui.js`, `src/intro.js`, `src/share.js`, `src/audio.js` | Akış, ekranlar, açılış, paylaşma görseli, sentezlenen ses |
 | `blender/` | Mutfağı kodla modelleyen ve ışığını Cycles ile pişiren betikler (`python bake.py 2048 48 A1`, `props.py 1536 32`, `props2.py bake 1536 64`; `pip install bpy`) |
 | `tools/` | Doku üretimi, paketleme |

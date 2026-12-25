@@ -4,7 +4,7 @@
 |---|---|---|
 | Mutfak modülleri, engeller, dondurucu (`assets/*.json`) | Bu proje için kodla modellendi (`blender/kit.py`, `modules.py`, `kitchens2.py`, `props.py`, `props2.py`) | Özgün |
 | Pişmiş ışık ve renk atlasları, tezgâh ışık haritaları, yansıma haritaları (`*.webp`) | Yukarıdaki modellerden Blender Cycles ile üretildi | Özgün |
-| Küplerin içindeki nesneler (limon, kiraz, ördek, yüzük, mamut…) | `blender/props2.py`, kodla modellendi | Özgün |
+| Küplerin içindeki nesneler (limon, kiraz, ördek, yüzük, mamut, taç, roket, dinozor, astronot…) | `blender/props2.py`, kodla modellendi | Özgün |
 | Bölüm haritası ve koleksiyon resimleri (`k_*.jpg`, `c_*.webp`) | Oyunun ve Blender'ın kendi sahnelerinden | Özgün |
 | Simgeler (`index.html` içindeki SVG'ler) | Bu proje için çizildi | Özgün |
 | Ahşap, çelik, taş, mermer, lake, buzlanma dokuları (`*_a.jpg`, `*_n.jpg`) | `tools/textures.py`, matematiksel gürültüden | Özgün |

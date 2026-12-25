@@ -4,6 +4,12 @@
 - Bundle ID `com.lvstedy.dontmelt`, sürüm 1.0.0, en az iOS 16.4, yalnız iPhone, dikey.
 - `ios/genproj.py` Xcode projesini üretir. `ios/Tests` gerçek WKWebView içinde, `ios/UITests` gerçek dokunuşla çalışır.
 
+## Satın alma
+- StoreKit 2, sunucu yok. Uygulama yalnız App Store'un imzaladığı işlemleri kabul eder.
+- Sıra: Apple öder → sayfa kristali ya da paketi kaydeder → kayıt cihaza yazılır → işlem kapatılır. Uygulama arada kapanırsa App Store işlemi yeniden verir, aynı işlem iki kez sayılmaz.
+- Ebeveyn onayı bekleyen, iade edilen ve başka cihazda alınan paketler de aynı yoldan gelir. İnternetsiz açılışta paketler kapanmaz.
+- Ürünlerin App Store Connect'te açılması gerekir: `store/URUNLER.md`. Ücretli Uygulamalar sözleşmesi, vergi ve banka bilgileri etkin değilse fiyatlar gelmez.
+
 ## Derleme (`.github/workflows/ios.yml`)
 Commit mesajı seçer: `[test]` simülatörde test eder ve Release arşivini derler. `[upload]` arşivler, imzalar, App Store Connect'e yükler, işlenmesini bekler. İncelemeye göndermez.
 

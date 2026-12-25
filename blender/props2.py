@@ -121,8 +121,44 @@ def i_mammoth(k,o):
         k.tube([(x-.27,y+s*.075,z+.03),(x-.34,y+s*.13,z-.10),(x-.42,y+s*.13,z-.16),(x-.47,y+s*.09,z-.08)],[.030,.028,.020,.005],'tusk',8); ell(k,(x-.14,y+s*.14,z+.12),(.055,.02,.075),'fur'); ell(k,(x-.285,y+s*.085,z+.16),(.017,.012,.02),'eye',seg=8,n=6)
         for i in range(6): k.tube([(x-.02+i*.055,y+s*.155,z-.02),(x-.02+i*.055+.01,y+s*.17,z-.17-.02*(i%2))],[.035,.006],'fur2',5)
     k.tube([(x+.33,y,z+.03),(x+.38,y,z-.06),(x+.37,y,z-.14)],[.02,.014,.02],'fur',6)
+# the four that come with the Special Cubes pack
+MAT.update(goldm=((.98,.60,.10),0,.16,None,0), ruby=((.70,.01,.04),0,.04,None,0), suit=((.84,.86,.90),0,.35,'noise',0), suit2=((.30,.34,.42),0,.4,None,0), visor=((.42,.17,.02),0,.05,None,0), rwhite=((.88,.88,.88),0,.18,None,0), rred=((.78,.03,.02),0,.15,None,0), rglass=((.06,.34,.62),0,.04,None,0), rflame=((1,.5,.1),0,.5,None,(1.0,.42,.06,4.5)), dino=((.09,.42,.20),0,.45,'speck',0), dino2=((.55,.66,.22),0,.45,None,0), spike=((.92,.42,.06),0,.35,None,0))
+def i_crown(k,o):
+    x,y,z=o; r=.31; n=5; seg=60; V=[];F=[]
+    top=lambda a: .02+.25*max(0,1-abs(((a*n/(2*math.pi)+.25)%1)-.5)*2.4)**1.15
+    for rr in(r,r-.035):
+        for i in range(seg): a=2*math.pi*i/seg; V+= [(rr*math.cos(a),rr*math.sin(a),-.24),(rr*1.10*math.cos(a),rr*1.10*math.sin(a),top(a))]
+    m=2*seg
+    for i in range(seg):
+        j=(i+1)%seg; F+=[[2*i,2*j,2*j+1,2*i+1],[m+2*i,m+2*i+1,m+2*j+1,m+2*j],[2*i+1,2*j+1,m+2*j+1,m+2*i+1],[2*i,m+2*i,m+2*j,2*j]]
+    R=rotm(.22,-.10,.15); k.add(np.array(V)@R.T+np.array(o),F,'goldm')
+    P=lambda q: tuple(np.array(q)@R.T+np.array(o))
+    for zz in(-.225,-.115): k.tube([P((r*1.015*math.cos(2*math.pi*i/40),r*1.015*math.sin(2*math.pi*i/40),zz)) for i in range(41)],.018,'goldm',7)
+    for i in range(n):
+        a=2*math.pi*(i+.25)/n; ell(k,P((r*1.10*math.cos(a),r*1.10*math.sin(a),.285)),(.045,.045,.045),'goldm',seg=12,n=8); ell(k,P((r*1.03*math.cos(a),r*1.03*math.sin(a),-.17)),(.042,.042,.042),'ruby',seg=10,n=7); a+=math.pi/n; ell(k,P((r*1.03*math.cos(a),r*1.03*math.sin(a),-.17)),(.034,.034,.034),'gemst',seg=10,n=7)
+def i_rocket(k,o):
+    R=rotm(0,.55,0); P=lambda q: tuple(np.array(q)@R.T+np.array(o)); rot=(0,.55,0)
+    prof=[(0,-.20),(.10,-.20),(.135,-.12),(.150,.0),(.140,.12),(.112,.21)]; k.lathe(prof,o,'rwhite',26,rot=rot); k.lathe([(.113,.208),(.085,.28),(.045,.345),(0,.385)],o,'rred',24,rot=rot); k.lathe([(.139,-.105),(.147,-.10),(.151,-.06),(.146,-.055)],o,'rred',26,rot=rot); k.lathe([(0,-.20),(.075,-.20),(.10,-.265),(.08,-.265),(0,-.215)],o,'suit2',18,rot=rot); k.lathe([(0,-.42),(.03,-.36),(.066,-.28),(.05,-.25),(0,-.24)],o,'rflame',12,rot=rot)
+    ell(k,P((0,-.135,.075)),(.062,.026,.062),'goldm',rot,seg=18,n=10); ell(k,P((0,-.148,.075)),(.045,.022,.045),'rglass',rot,seg=16,n=9)
+    for i in range(3):
+        a=-math.pi/2+2*math.pi*(i+.5)/3+math.pi/3*0; c,sn=math.cos(a),math.sin(a); q=[(.12,-.02),(.25,-.20),(.255,-.30),(.13,-.17)]; t=.014; V=[P((u*c-w*t*sn,u*sn+w*t*c,v)) for w in(-1,1) for u,v in q]; k.add(np.array(V),[[0,1,2,3],[7,6,5,4],[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0]],'rred')
+def i_dino(k,o):
+    x,y,z=o; ell(k,(x+.05,y,z-.10),(.20,.14,.17),'dino',(0,-.45,0),seg=20,n=12); ell(k,(x+.0,y-.012,z-.10),(.15,.135,.125),'dino2',(0,-.5,0),seg=18,n=10)
+    k.tube([(x+.12,y,z-.14),(x+.25,y,z-.20),(x+.35,y,z-.15),(x+.40,y,z-.03)],[.12,.075,.042,.010],'dino',12); k.tube([(x-.03,y,z-.02),(x-.10,y,z+.10),(x-.13,y,z+.19)],[.115,.10,.09],'dino',12)
+    ell(k,(x-.17,y,z+.21),(.135,.115,.105),'dino',seg=18,n=11); ell(k,(x-.275,y,z+.17),(.095,.09,.065),'dino',seg=16,n=10); ell(k,(x-.27,y,z+.125),(.085,.08,.028),'dino2',seg=14,n=8)
+    for s in(-1,1):
+        ell(k,(x-.195,y+s*.098,z+.25),(.032,.022,.036),'eye',seg=10,n=7); ell(k,(x-.355,y+s*.03,z+.195),(.010,.010,.010),'eye',seg=6,n=5); k.tube([(x-.06,y+s*.12,z+.0),(x-.15,y+s*.14,z-.05),(x-.19,y+s*.13,z-.02)],[.036,.028,.022],'dino',8); ell(k,(x+.07,y+s*.115,z-.18),(.085,.055,.10),'dino',seg=14,n=9); k.tube([(x+.06,y+s*.12,z-.22),(x+.05,y+s*.12,z-.33)],[.05,.045],'dino',9); ell(k,(x+.01,y+s*.12,z-.345),(.085,.052,.032),'dino',seg=12,n=7)
+    sp=[(-.10,.33,.05),(-.02,.25,.058),(.045,.13,.066),(.13,.05,.068),(.22,-.05,.056),(.30,-.095,.042)]
+    for i,(u,v,h) in enumerate(sp): k.lathe([(h*.62,-.02),(h*.40,h*.8),(0,h*1.7)],(x+u,y,z+v),'spike',8,rot=(0,(.15,.7,.85,.75,.55,.0)[i],0))
+def i_astro(k,o):
+    x,y,z=o; ell(k,(x,y,z+.17),(.185,.175,.175),'suit',seg=22,n=14); ell(k,(x-.015,y-.055,z+.17),(.140,.135,.115),'visor',seg=22,n=14); k.lathe([(.12,0),(.135,.02),(.12,.045)],(x,y,z-.005),'suit2',20)
+    ell(k,(x,y,z-.10),(.150,.115,.15),'suit',seg=18,n=12); k.round_box((x,y+.13,z-.06),(.25,.12,.28),'suit2',.04); k.round_box((x,y-.112,z-.085),(.12,.035,.085),'suit2',.014)
+    for i,m in enumerate(('rred','rflame','gemst')): ell(k,(x-.035+.035*i,y-.134,z-.075),(.012,.008,.012),m,seg=8,n=6)
+    k.tube([(x-.12,y,z-.04),(x-.23,y-.03,z+.02),(x-.29,y-.05,z+.13)],[.058,.052,.046],'suit',11); ell(k,(x-.30,y-.055,z+.165),(.05,.045,.05),'suit2',seg=12,n=8); k.tube([(x+.12,y,z-.04),(x+.22,y-.02,z-.12),(x+.25,y-.05,z-.20)],[.058,.052,.046],'suit',11); ell(k,(x+.255,y-.06,z-.235),(.05,.045,.05),'suit2',seg=12,n=8)
+    for s in(-1,1): k.tube([(x+s*.07,y,z-.20),(x+s*.085,y-.01,z-.32)],[.068,.060],'suit',11); ell(k,(x+s*.09,y-.03,z-.355),(.066,.085,.04),'suit2',seg=12,n=8)
+    k.tube([(x+.13,y+.08,z+.24),(x+.16,y+.09,z+.36)],[.010,.007],'suit2',6); ell(k,(x+.16,y+.09,z+.365),(.020,.020,.020),'rred',seg=8,n=6)
 HAZ=[('cleaver',cleaver),('board',board),('kettle',kettle),('crane',crane),('butter',butter),('popsicle',popsicle),('caramel',caramel),('teppan',teppan)]
-INS=[('i_lemon',i_lemon),('i_cherry',i_cherry),('i_mint',i_mint),('i_berry',i_berry),('i_olive',i_olive),('i_straw',i_straw),('i_chili',i_chili),('i_rose',i_rose),('i_duck',i_duck),('i_ring',i_ring),('i_star',i_star),('i_ember',i_ember),('i_fish',i_fish),('i_mammoth',i_mammoth)]
+INS=[('i_lemon',i_lemon),('i_cherry',i_cherry),('i_mint',i_mint),('i_berry',i_berry),('i_olive',i_olive),('i_straw',i_straw),('i_chili',i_chili),('i_rose',i_rose),('i_duck',i_duck),('i_ring',i_ring),('i_star',i_star),('i_ember',i_ember),('i_fish',i_fish),('i_mammoth',i_mammoth),('i_crown',i_crown),('i_rocket',i_rocket),('i_dino',i_dino),('i_astro',i_astro)]
 props.LIST=HAZ+INS
 def run(res=1536,spp=64,preview=False):
     import bmesh
@@ -144,6 +180,7 @@ def run(res=1536,spp=64,preview=False):
     if preview:
         cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); bpy.context.collection.objects.link(co); s.camera=co; s.cycles.use_denoising=True; s.render.resolution_x=s.render.resolution_y=300
         for i,(n,f) in enumerate(LIST):
+            if len(sys.argv)>4 and i<int(sys.argv[4]): continue
             ins=n.startswith('i_'); D=1.7 if ins else 6.5; H=1.4+.5 if ins else 3.4; co.location=(i*GAP+(-.5 if ins else 0),-D,H); d=np.array([i*GAP,0,1.4 if ins else (1.0 if n not in('kettle','crane') else 2.4)])-np.array(co.location); co.rotation_euler=(math.atan2(math.hypot(d[0],d[1]),-d[2]),0,math.atan2(-d[0],d[1])); cam.angle=.72 if n not in('kettle','crane') else 1.1; s.render.filepath=f'{OUT}/q_{i:02d}.png'; bpy.ops.render.render(write_still=True)
         return
     uv(ob); s.cycles.bake_type='COMBINED'; b=s.render.bake; b.margin=4; b.use_pass_glossy=False; b.use_pass_transmission=False
