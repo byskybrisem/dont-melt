@@ -10,6 +10,14 @@ concurrency: { group: ios, cancel-in-progress: true }
 jobs:
   test:
     if: contains(github.event.head_commit.message, '[test]')
+    name: test (${{ matrix.part }})
+    # Purchases run on iOS 26.2: from the command line, Xcode's test store delivers no products to the 26.5 simulator (Apple FB22237318).
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: game, ios: '', only: '-skip-testing:DontMeltTests/ShopTests -skip-testing:DontMeltUITests/TouchTests/test5_ShopByTouch' }
+          - { part: shop, ios: '26-2', only: '-only-testing:DontMeltTests/ShopTests -only-testing:DontMeltUITests/TouchTests/test5_ShopByTouch' }
     runs-on: macos-26
     timeout-minutes: 50
     steps:
@@ -19,13 +27,14 @@ jobs:
         run: |
           xcodebuild -version
           xcrun simctl list devices available -j > devices.json
-          python3 -c "import json;d=json.load(open('devices.json'))['devices'];c=sorted((k.split('.')[-1],x['name'],x['udid']) for k in d for x in d[k] if 'Pro Max' in x['name']);print(*c,sep='\n');open('sim','w').write(c[-1][2])"
+          python3 -c "import json;d=json.load(open('devices.json'))['devices'];c=sorted((k.split('.')[-1],x['name'],x['udid']) for k in d for x in d[k] if 'Pro Max' in x['name'] and k.endswith('${{ matrix.ios }}'));print(*c,sep='\n');open('sim','w').write(c[-1][2])"
           echo "SIM=$(cat sim)" >> $GITHUB_ENV; xcrun simctl boot "$(cat sim)" || true
       - name: Build
         run: |
           set -o pipefail
           xcodebuild build-for-testing -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error:|\.swift.*warning:|BUILD" || { tail -40 build.log; exit 1; }
       - name: Release archive for iPhone compiles
+        if: matrix.part == 'game'
         run: |
           set -o pipefail
           xcodebuild archive -project ios/DontMelt.xcodeproj -scheme DontMelt -destination generic/platform=iOS -archivePath out/DontMelt.xcarchive -derivedDataPath dda CODE_SIGNING_ALLOWED=NO 2>&1 | tee archive.log | grep -E "error:|ARCHIVE" || { tail -40 archive.log; exit 1; }
@@ -33,7 +42,7 @@ jobs:
       - name: Test
         run: |
           set -o pipefail
-          xcodebuild test-without-building -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd -resultBundlePath out/r.xcresult -retry-tests-on-failure -test-iterations 2 2>&1 | tee test.log | grep -E "DM-REPORT|Test Case.*(passed|failed)|error:|Executed|TEST" 
+          xcodebuild test-without-building -project ios/DontMelt.xcodeproj -scheme DontMelt -destination "id=$SIM" -derivedDataPath dd -resultBundlePath out/r.xcresult ${{ matrix.only }} -retry-tests-on-failure -test-iterations 2 2>&1 | tee test.log | grep -E "DM-REPORT|Test Case.*(passed|failed)|error:|Executed|TEST" 
       - name: Pictures
         if: always()
         run: |
@@ -43,7 +52,7 @@ jobs:
           rm -f out/shots/*.mp4 out/shots/*.mov
       - uses: actions/upload-artifact@v4
         if: always()
-        with: { name: 'test-result', path: "out/shots\nout/test-tail.log", retention-days: 14 }
+        with: { name: 'test-result-${{ matrix.part }}', path: "out/shots\nout/test-tail.log", retention-days: 14 }
   upload:
     if: contains(github.event.head_commit.message, '[upload]')
     runs-on: macos-26
