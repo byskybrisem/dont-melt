@@ -1,17 +1,9 @@
-// Every pattern (both mirror states, every ice size, slowest and fastest speed) and thousands of full courses must be passable.
-import { PATTERNS, makeLevel, solve, safeLine } from '../src/core/level.js'; import { Sim, DT } from '../src/core/sim.js'; import { DOOR } from '../src/core/config.js';
-let bad = 0, rows = [];
-for (const [k, p] of Object.entries(PATTERNS)) { const at = { A: 40, B: 180, C: 340 }[p[1].at(-1)]; let t = 9;
-  for (const f of [1, -1]) for (const mass of [1, .6, .2]) { const lv = p[3].map((e, i) => { const q = { ...e, z: e.z + at, id: i, pattern: k }; if (f < 0) { if ('x' in q) q.x *= -1; if (q.side) q.side *= -1; if (q.a) q.a *= -1; if ('gap' in q) q.gap *= -1; } return q; });
-    const s = solve(lv, { mass, from: at - 14, to: at + p[2] + 4 }); if (!s.ok) { bad++; console.log('IMPASSABLE', k, f, mass, s.at - at); } else t = Math.min(t, s.tightest); } rows.push([k, p[0], t.toFixed(2)]); }
-console.log(rows.map(r => r.join(':')).join('  '));
-const N = +(process.argv[2] || 3000); let n = 0, tight = 9, cnt = [];
-for (let i = 0; i < N; i++) { const lv = makeLevel(i * 7919 + 1), s = solve(lv, { step: 0.2 }); cnt.push(lv.filter(e => e.t !== 'ice').length); if (!s.ok) { bad++; if (n++ < 5) console.log('course', i, s.at, s.near); } else tight = Math.min(tight, s.tightest); }
-console.log(`courses ${N}, impassable ${n}, tightest corridor ${tight.toFixed(2)}, hazards ${Math.min(...cnt)}..${Math.max(...cnt)}`);
-// bots
-const run = (seed, bot) => { const lv = makeLevel(seed), s = new Sim(lv), b = bot(lv); while (s.state === 'run') { s.steerTo(b(s)); s.step(DT); } return s; };
-const perfect = lv => { const l = safeLine(lv); return s => l(s.d + s.v * 0.12); }, idle = () => () => 0;
-const sloppy = lv => { const l = safeLine(lv); let nx = 0, t = 0; return s => { if (s.t > t) { t = s.t + .25; nx = l(s.d + s.v * .22) + (Math.sin(s.t * 12.9) * .55); } return nx; }; };
-for (const [n, b] of Object.entries({ perfect, sloppy, idle })) { const q = [...Array(60)].map((_, i) => run(i + 5, b)); const w = q.filter(s => s.state === 'win'), av = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
-  console.log(n, 'wins', w.length + '/60', 'left%', (100 * av(w.map(s => s.m))).toFixed(1), 'time', av(w.map(s => s.t)).toFixed(1), 'hits', av(q.map(s => s.hits)).toFixed(1), 'near', av(q.map(s => s.near)).toFixed(1), 'dist', av(q.map(s => s.d)).toFixed(0)); if (n === 'perfect' && w.length < 60) bad++; }
-process.exit(bad ? 1 : 0);
+// node tests/level.test.mjs [n]  - every generated course must be passable
+import { classicCourse, endlessCourse, dailyCourse, solve, PATTERNS, safeLine, kindsOf } from '../src/core/level.js'; import { playBot } from './bot.mjs';
+const N = +(process.argv[2] || 300); let bad = 0, tight = 9, cnt = [], fail = 0; const ok = (n, v, d) => { if (!v) fail++; console.log(v ? 'PASS' : 'FAIL', n, d === undefined ? '' : JSON.stringify(d)); };
+for (const [k, p] of Object.entries(PATTERNS)) { const s = solve(p[2], { v: 9, to: p[1], from: 0, latSpeed: 5.2 }); if (!s.ok) { console.log('pattern blocked', k, s.at); bad++; } } ok('each pattern alone is passable at 9 units/s', !bad); bad = 0;
+const why = {}; for (let i = 0; i < N; i++) { const c = classicCourse(i * 7919 + 13), s = solve(c.list, { course: c }); if (!s.ok) { bad++; why[s.near.join('+')] = (why[s.near.join('+')] || 0) + 1; } else tight = Math.min(tight, s.tightest); cnt.push(c.list.length); } ok(`${N} classic courses`, !bad, { bad, tight: +tight.toFixed(2), entities: [Math.min(...cnt), Math.max(...cnt)], why });
+let eb = 0; for (let i = 0; i < Math.ceil(N / 20); i++) { const c = endlessCourse(i * 31 + 5, 'ABCDE'[i % 5]); c.extend(3000); const s = solve(c.list, { course: c, to: 2900, latSpeed: 5.6 }); if (!s.ok) { eb++; console.log('endless blocked', s.at, s.near); } } ok('endless courses to 2900 m', !eb);
+let db = 0; for (let i = 0; i < 60; i++) { const c = dailyCourse('2027-01-' + i); if (!solve(c.list, { course: c }).ok) db++; } ok('60 daily courses', !db);
+const run = (err, n = 24) => { let w = 0, m = 0, h = 0, g = 0; for (let i = 0; i < n; i++) { const c = classicCourse(i * 101 + 7), s = playBot(c, { err, lag: err ? .06 : 0, seed: i }); if (!s) continue; w += s.state === 'win'; m += s.m; h += s.hits; g += s.gems / c.gems; } return { win: w + '/' + n, ice: +(m / n).toFixed(2), hits: +(h / n).toFixed(1), gems: +(g / n).toFixed(2) }; }; const a = run(0), b = run(.35), z = run(.8); ok('careful bot always wins', a.win === '24/24', a); console.log('  human-like', b, ' sloppy', z);
+const e = [0, 1, 2, 3].map(i => { const c = endlessCourse(i + 3, 'A'); c.extend(4000); const s = playBot(c, { err: .3, lag: .05, seed: i, line: safeLine(c.list, { course: c, to: 3900, latSpeed: 5.6 }), maxT: 600 }); return [Math.round(s.d), Math.round(s.t), s.hits, s.gems]; }); console.log('  endless human-like [m, s, hits, gems]', JSON.stringify(e)); process.exit(fail ? 1 : 0);

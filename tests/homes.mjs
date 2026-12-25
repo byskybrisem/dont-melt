@@ -1,0 +1,4 @@
+// the home screen of each kitchen in one row. node tests/homes.mjs out.jpg
+import { serve, launch, phone, until } from './chrome.mjs'; import sharp from 'sharp'; const { srv, url } = serve(process.cwd()), b = await launch(), im = [];
+for (const n of (process.argv[3] || '0,8,16,24,32').split(',')) { const { p, errs } = await phone(b, url + `?fresh=1&skip=1&lang=tr&tier=0&dpr=.75&done=${n}`); await until(p, `!!globalThis.DM&&DM.state.mode==='home'`); await new Promise(r => setTimeout(r, 2500)); im.push(await p.screenshot({ type: 'jpeg', quality: 88 })); if (errs.length) console.log(n, errs.slice(0, 2)); await p.close(); }
+await sharp({ create: { width: 440 * im.length, height: 956, channels: 3, background: '#000' } }).composite(im.map((input, i) => ({ input, left: 440 * i, top: 0 }))).jpeg({ quality: 88 }).toFile(process.argv[2]); await b.close(); srv.close(); process.exit(0);

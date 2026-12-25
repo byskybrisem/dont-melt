@@ -1,0 +1,3 @@
+// frames of the opening: node tests/intro.mjs out t t t ...
+import { boot, shot, open } from './harness.mjs'; import { Intro } from '../src/intro.js'; import { levelCourse } from '../src/core/campaign.js';
+const [, , out, ...ts] = process.argv, ctx = await boot(440, 956, +(process.env.DPR || 1)); const c = levelCourse(6); await open(ctx, c); const I = new Intro(ctx.view, c); let t = 0; for (const at of ts.map(Number)) { while (I.t < at) { I.step(1 / 60); ctx.view.update(I.sim, 1 / 60, t += 1 / 60); } await shot(ctx, `${out}_${at}.jpg`); console.log(at, I.cap, ctx.view.stats.calls); } process.exit(0);

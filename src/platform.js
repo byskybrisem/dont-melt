@@ -9,7 +9,7 @@ export const store = {
   set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem('dontmelt.' + k, s); } catch { } if (N) { (N.store ||= {})[k] = s; post('store', { key: k, value: s }); } },
 };
 // ---- haptics
-const WEB = { hit: 35, soft: 12, lose: [30, 60, 60], win: [20, 40, 20] };
+const WEB = { tap: 0, gem: 6, hit: 35, soft: 12, lose: [30, 60, 60], win: [20, 40, 20] };
 export function haptic(kind) { if (N) post('haptic', { kind }); else if (WEB[kind]) try { navigator.vibrate?.(WEB[kind]); } catch { } }
 // ---- graphics
 export class GfxError extends Error { constructor(code, detail) { super(`${code}: ${detail}`); this.code = code; } }

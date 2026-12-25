@@ -50,3 +50,12 @@ save('stone',alb,m*.10+sp*.05-vein*.12,np.clip(.20+.06*m+.05*b+.10*vein+.05*sp,.
 # --- frost: crystals over pale steel
 c1=noise(1.7); c2=noise(1.0,lo=20); fe=np.abs(warp(noise(3.6,lo=5),c1*20,c2*5)); cr=np.exp(-fe/.12); alb=(np.array([.50,.60,.68])*(1+.10*c1)[...,None])*(1-cr[...,None]*.8)*.8+np.array([.92,.97,1.0])*cr[...,None]*.8
 save('frost',alb,cr*1.1+c2*.18+c1*.2,np.clip(.42+.22*cr+.08*c1,.1,.9),.8)
+# --- patisserie marble: pale, thin grey-gold veins, polished
+b=noise(2.4,seed=21); wa,wb=noise(3.3,lo=2,seed=26),noise(3.3,lo=2,seed=27); m=noise(1.5,seed=22); v=noise(4.3,lo=1.5,seed=23); v2=noise(4.0,lo=3,seed=24)
+vein=.85*np.exp(-(np.abs(warp(v,wa*34,wb*34))/(.018+.035*S(-.5,1.5,wb))))*S(-1.6,.3,wa)+.45*np.exp(-(np.abs(warp(v2,wb*22,wa*22))/.03))*S(-.6,.8,noise(3.0,seed=25)); vein=np.clip(vein,0,1)
+base=np.array([.60,.565,.53])*(1+.045*b+.02*m)[...,None]; alb=base*(1-vein[...,None])+np.array([.25,.205,.165])*vein[...,None]
+save('marble',alb,m*.04-vein*.06,np.clip(.10+.03*m+.03*b+.06*vein,.04,.4),.3)
+# --- night market counter: dark lacquered planks, worn and glossy
+k=6; w=N/k; sx=(x/w).astype(int); u=(x/w)%1; g=noise(1.9,.05,1,seed=31); f=noise(1.2,.03,1,lo=4,seed=32); wr=noise(2.3,seed=33); seam=np.minimum(u,1-u)*w; sm=S(.6,3.4,seam); tone=np.random.RandomState(5).uniform(-1,1,k)[sx]
+alb=np.array([.052,.024,.030])*(1+.22*tone+.20*g+.10*f)[...,None]; rub=S(.7,2.2,wr+.35*g); alb=alb*(1-.6*rub[...,None])+np.array([.13,.055,.040])*.6*rub[...,None]; alb*=(.25+.75*sm)[...,None]
+save('lacquer',alb,sm*1.1+g*.05-rub*.08,np.clip(.09+.02*wr+.14*rub+.3*(1-sm)+.02*f,.05,.7),.6)

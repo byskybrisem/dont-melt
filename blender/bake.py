@@ -2,6 +2,7 @@ import bpy, sys, os, math, struct, json, time
 import numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from modules import ALL, L
+import kitchens2
 OUT=os.environ.get('OUT','out'); os.makedirs(OUT,exist_ok=True)
 # name: (albedo, metal, rough, tex, emission(rgb*strength))
 MAT=dict(
@@ -19,7 +20,8 @@ MAT=dict(
  bulb=((1,1,1),0,.5,None,(1.0,.66,.34,14)), led=((1,1,1),0,.5,None,(1.0,.72,.42,7)), led_cold=((1,1,1),0,.5,None,(.55,.82,1.0,8)), flame_blue=((.1,.2,.8),0,.5,None,(.16,.38,1.0,3.2)), ember=((.3,.08,.03),0,.9,'ember',(1.0,.27,.04,5)),
  panel_frost=((.50,.58,.64),0,.42,'frost',0), steel_frost=((.55,.62,.68),0,.35,'frost',0), ice_prop=((.60,.78,.88),0,.10,'frost',0), box_white=((.62,.66,.70),0,.6,'label3',0), box_blue=((.10,.24,.42),0,.5,'label3',0), card=((.36,.26,.16),0,.85,'noise',0),
 )
-EV=1.0; HEAT={}
+MAT.update(kitchens2.MATS)
+EV=1.0; HEAT={}; KEEP_X=1e9
 def mk_mat(name, target=None, bake=True):
     c,metal,rough,tex,em=MAT[name]; m=bpy.data.materials.new(name); m.use_nodes=True; nt=m.node_tree; N=nt.nodes; N.clear(); K=nt.links.new
     out=N.new('ShaderNodeOutputMaterial')
@@ -61,6 +63,9 @@ def mk_mat(name, target=None, bake=True):
         bump=(b.outputs[1],-.6 if tex=='brick' else -.35)
     elif tex=='wood':
         g=noise(1.6,8,.65,scale=(6,.55,6)); col=ramp(g,[(.28,mul(.42)),(.5,mul(.95)),(.72,mul(1.45))])
+    elif tex=='speck2': col=ramp(noise(7,3,.6),[(.3,mul(.86)),(.6,mul(1.05))])
+    elif tex=='marble':
+        v=N.new('ShaderNodeMath'); v.operation='SUBTRACT'; v.inputs[1].default_value=.5; K(noise(.9,8,.62,scale=(1,.6,1)),v.inputs[0]); a=N.new('ShaderNodeMath'); a.operation='ABSOLUTE'; K(v.outputs[0],a.inputs[0]); col=ramp(a.outputs[0],[(0,mul(.42)),(.022,mul(.82)),(.09,mul(1.06))])
     elif tex=='speck': col=ramp(noise(9,3,.6),[(.3,mul(.72)),(.6,mul(1.1))])
     elif tex=='grain': col=ramp(noise(3.5,3,.7,scale=(5,5,.6)),[(.35,mul(.35)),(.6,mul(1.2))])
     elif tex=='cloth': col=ramp(noise(26,2,.5),[(.35,mul(.75)),(.65,mul(1.1))])
@@ -106,7 +111,7 @@ def build(name):
         l=np.linalg.norm(n)
         if l<1e-9: keep.append(False); continue
         q=C.copy(); q[:,1]+=c[1]; d=(q-c)@n/l
-        keep.append(bool((d>1e-3).any()) or name=='F' and c[1]>10)
+        keep.append(bool((d>1e-3).any()) or name=='F' and c[1]>10 or name=='Q' and c[0]>KEEP_X)
     keep=np.array(keep); 
     me=bpy.data.meshes.new(name); me.from_pydata(V.tolist(),[],[F[i] for i in np.nonzero(keep)[0]]); me.update()
     me.polygons.foreach_set('material_index',M[keep]); me.attributes.new('w','FLOAT','FACE').data.foreach_set('value',W[keep].astype(np.float32))
@@ -130,8 +135,8 @@ def lights(k):
     for l in k.lights:
         t=l['t']
         if t=='spot':
-            d=bpy.data.lights.new('s','SPOT'); d.energy=1700*l['e']*EV; d.color=(1,.62,.32); d.spot_size=1.6; d.spot_blend=.9; d.shadow_soft_size=l['r']; o=bpy.data.objects.new('s',d); o.location=l['p']
-            d2=bpy.data.lights.new('p','POINT'); d2.energy=90*l['e']; d2.color=(1,.62,.32); d2.shadow_soft_size=.3; o2=bpy.data.objects.new('p',d2); o2.location=(l['p'][0],l['p'][1],l['p'][2]-.5); bpy.context.collection.objects.link(o2); objs.append(o2)
+            d=bpy.data.lights.new('s','SPOT'); d.energy=1700*l['e']*EV; d.color=l.get('c',(1,.62,.32)); d.spot_size=1.6; d.spot_blend=.9; d.shadow_soft_size=l['r']; o=bpy.data.objects.new('s',d); o.location=l['p']
+            d2=bpy.data.lights.new('p','POINT'); d2.energy=90*l['e']; d2.color=l.get('c',(1,.62,.32)); d2.shadow_soft_size=.3; o2=bpy.data.objects.new('p',d2); o2.location=(l['p'][0],l['p'][1],l['p'][2]-.5); bpy.context.collection.objects.link(o2); objs.append(o2)
         elif t=='area':
             d=bpy.data.lights.new('a','AREA'); d.shape='RECTANGLE'; d.size=l['sx']; d.size_y=l['sy']; d.energy=26*l['e']*max(l['sy'],1)*EV; d.color=l['c']; o=bpy.data.objects.new('a',d); o.location=l['p']
         else:
@@ -177,7 +182,7 @@ def track(k,name,target):
     me.from_pydata([(-x,0,0),(x,0,0),(x,L,0),(-x,L,0)],[],[[0,1,2,3]]); l=me.uv_layers.new(name='uv'); 
     for i,q in enumerate([(0,0),(1,0),(1,1),(0,1)]): l.data[i].uv=q
     o=bpy.data.objects.new('track',me); bpy.context.collection.objects.link(o)
-    m=bpy.data.materials.new('trk'); m.use_nodes=True; N=m.node_tree.nodes; N.clear(); d=N.new('ShaderNodeBsdfDiffuse'); al={'A':(.30,.17,.09),'B':(.3,.29,.28),'C':(.07,.07,.075),'F':(.4,.45,.5)}[name[0]]; d.inputs[0].default_value=(*al,1); out=N.new('ShaderNodeOutputMaterial'); m.node_tree.links.new(d.outputs[0],out.inputs[0]); t=N.new('ShaderNodeTexImage'); t.image=target; N.active=t; me.materials.append(m)
+    m=bpy.data.materials.new('trk'); m.use_nodes=True; N=m.node_tree.nodes; N.clear(); d=N.new('ShaderNodeBsdfDiffuse'); al={'A':(.30,.17,.09),'B':(.3,.29,.28),'C':(.07,.07,.075),'F':(.4,.45,.5),'D':(.55,.52,.48),'E':(.05,.045,.06)}[name[0]]; d.inputs[0].default_value=(*al,1); out=N.new('ShaderNodeOutputMaterial'); m.node_tree.links.new(d.outputs[0],out.inputs[0]); t=N.new('ShaderNodeTexImage'); t.image=target; N.active=t; me.materials.append(m)
     return o
 def export(ob,mats,path):
     me=ob.data; me.calc_loop_triangles(); nl=len(me.loops)

@@ -1,0 +1,3 @@
+// one frame of each kitchen for the level map: node tests/kitchens.mjs out
+import { boot, shot, open, advance } from './harness.mjs'; import { classicCourse } from '../src/core/level.js';
+const ctx = await boot(880, 300, 1); for (const k of (process.argv[3] || 'ABCDE')) { const g = await open(ctx, classicCourse(5, [k])); g.sim.d = 0; ctx.view.hideIce = true; ctx.view.mode = 'cine'; ctx.view.cine = { p: [-.3, 2.1, -96], l: [0, 2.0, -110], fov: 44 }; const s = { ...g.sim, d: 98, x: 0, state: 'idle', level: [], course: g.sim.course, m: 1, v: 0, vx: 0, heat: 0, shield: 0, boost: 0 }; for (let i = 0; i < 80; i++) ctx.view.update(s, 1 / 30, g.time += 1 / 30); await shot(ctx, `${process.argv[2]}k_${k}.jpg`); } process.exit(0);

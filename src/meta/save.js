@@ -1,0 +1,43 @@
+// player progress. Pure functions over one plain object, so every rule can be tested without a page.
+import { LEVELS, CHAPTERS, PER } from '../core/campaign.js';
+export const CUBES = [ // how a cube is won: crystals, stars, or gift days in a row. No random boxes.
+  { id: 'pure' }, { id: 'lemon', inside: 'lemon', gems: 120, tint: [1, .96, .72] }, { id: 'mint', inside: 'mint', gems: 180, tint: [.76, 1, .86] }, { id: 'cherry', inside: 'cherry', gems: 240, tint: [1, .80, .82] }, { id: 'ember', inside: 'ember', stars: 20, tint: [1, .84, .68] },
+  { id: 'olive', inside: 'olive', gems: 320, tint: [.92, 1, .80] }, { id: 'berry', inside: 'berry', gems: 420, tint: [.82, .84, 1] }, { id: 'rose', inside: 'rose', days: 7, tint: [1, .82, .86] }, { id: 'straw', inside: 'straw', gems: 540, tint: [1, .84, .84] }, { id: 'star', inside: 'star', stars: 45, tint: [1, .92, .70] },
+  { id: 'chili', inside: 'chili', gems: 680, tint: [1, .86, .80] }, { id: 'fish', inside: 'fish', gems: 850, tint: [.80, .96, 1] }, { id: 'duck', inside: 'duck', gems: 1100, tint: [1, .97, .82] }, { id: 'ring', inside: 'ring', gems: 1500, tint: [.86, .94, 1] }, { id: 'mammoth', inside: 'mammoth', stars: 90, tint: [.86, .94, 1] }];
+export const cubeOf = id => CUBES.find(c => c.id === id) || CUBES[0];
+export const GIFT = [20, 25, 30, 40, 50, 60, 100], REVIVE = 40;
+export const OPENS = { cubes: 2, tasks: 2, endless: 3, daily: 5 };       // finished level that opens each part of the game
+const POOL = [['gems', [60, 90, 140], [30, 40, 55]], ['near', [8, 14, 22], [25, 35, 50]], ['wins', [3, 5, 8], [30, 45, 60]], ['clean', [1, 1, 2], [35, 35, 60]], ['far', [250, 400, 600], [30, 50, 80]], ['ice', [10, 16, 24], [25, 35, 45]], ['stars', [3, 4, 5], [40, 50, 60]], ['daily', [1, 1, 1], [40, 40, 40]], ['combo', [3, 4, 5], [30, 45, 60]]];
+export const fresh = () => ({ v: 1, gems: 0, stars: {}, ice: {}, done: 0, cube: 'pure', owned: ['pure'], endless: 0, daily: { day: '', best: 0 }, gift: { day: '', streak: 0, top: 0 }, missions: [], nextM: 0, seen: {}, set: { lang: '', haptic: true, quality: 'auto', sens: 1 }, runs: 0 });
+export function restore(raw) { // tolerate anything that was stored: keep what is valid, never throw
+  const f = fresh(), num = (v, d = 0, hi = 1e7) => Number.isFinite(v) && v >= 0 ? Math.min(hi, Math.floor(v)) : d; if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return f; const s = f;
+  s.gems = num(raw.gems); s.done = num(raw.done, 0, LEVELS); s.endless = num(raw.endless); s.runs = num(raw.runs); s.nextM = num(raw.nextM);
+  for (const [k, v] of Object.entries(raw.stars || {})) if (+k >= 1 && +k <= LEVELS) s.stars[+k] = num(v) & 7; for (const [k, v] of Object.entries(raw.ice || {})) if (+k >= 1 && +k <= LEVELS) s.ice[+k] = num(v, 0, 100);
+  s.owned = [...new Set(['pure', ...(Array.isArray(raw.owned) ? raw.owned : [])])].filter(id => CUBES.some(c => c.id === id)); s.cube = s.owned.includes(raw.cube) ? raw.cube : 'pure';
+  if (raw.daily && typeof raw.daily.day === 'string') s.daily = { day: raw.daily.day.slice(0, 10), best: num(raw.daily.best, 0, 100) }; if (raw.gift && typeof raw.gift.day === 'string') s.gift = { day: raw.gift.day.slice(0, 10), streak: num(raw.gift.streak, 0, 9999), top: num(raw.gift.top, 0, 9999) };
+  if (Array.isArray(raw.missions)) s.missions = raw.missions.filter(m => m && POOL.some(p => p[0] === m.k) && num(m.goal) > 0).slice(0, 3).map(m => ({ k: m.k, goal: num(m.goal), pay: num(m.pay, 20, 200), n: num(m.n) }));
+  if (raw.seen && typeof raw.seen === 'object') for (const k of Object.keys(raw.seen).slice(0, 40)) s.seen[k] = 1; const t = raw.set || {}; s.set = { lang: ['tr', 'en'].includes(t.lang) ? t.lang : '', haptic: t.haptic !== false, quality: ['auto', 'smooth', 'high'].includes(t.quality) ? t.quality : 'auto', sens: t.sens >= .6 && t.sens <= 1.6 ? t.sens : 1 }; return s;
+}
+const bits = m => (m & 1) + (m >> 1 & 1) + (m >> 2 & 1); export const starsOf = (s, n) => s.stars[n] || 0; export const totalStars = s => Object.values(s.stars).reduce((a, m) => a + bits(m), 0); export const chapterStars = (s, c) => { let n = 0; for (let i = 1; i <= PER; i++) n += bits(starsOf(s, c * PER + i)); return n; };
+export const chapterOpen = (s, c) => totalStars(s) >= CHAPTERS[c].need && (c === 0 || s.done >= c * PER); export const levelOpen = (s, n) => n <= s.done + 1 && n <= LEVELS && chapterOpen(s, Math.floor((n - 1) / PER));
+export const nextLevel = s => { for (let n = Math.min(LEVELS, s.done + 1); n >= 1; n--) if (levelOpen(s, n)) return n; return 1; }; export const isOpen = (s, part) => s.done >= (OPENS[part] || 0);
+export const dayKey = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; const dayNo = k => Math.round(Date.parse(k + 'T12:00:00Z') / 864e5);
+export function fillMissions(s) { while (s.missions.length < 3) { let p; for (let i = 0; i < POOL.length; i++) { p = POOL[s.nextM++ % POOL.length]; if (s.missions.some(m => m.k === p[0])) continue; if (p[0] === 'far' && !isOpen(s, 'endless') || p[0] === 'daily' && !isOpen(s, 'daily')) continue; break; } const t = Math.min(2, Math.floor(s.nextM / 9)); s.missions.push({ k: p[0], goal: p[1][t], pay: p[2][t], n: 0 }); } return s.missions; }
+const MAXED = new Set(['far', 'combo']);
+/** Books one finished run and returns what changed, for the result screen. */
+export function book(s, r, day = dayKey()) { // r: {mode, n, win, pct, gems, near, combo, hits, picked, d, goalIce, goalGems}
+  const out = { gems: r.gems, record: false, stars: 0, newStars: 0, opened: [], kitchen: null, missions: [] }, was = { ...OPENS }, before = Object.fromEntries(Object.keys(was).map(k => [k, isOpen(s, k)])), chap = [0, 1, 2, 3, 4].map(c => chapterOpen(s, c)); s.runs++; s.gems += r.gems;
+  if (r.mode === 'level') { let m = 0; if (r.win) { m = 1 | (r.pct >= r.goalIce ? 2 : 0) | (r.gems >= r.goalGems ? 4 : 0); const old = starsOf(s, r.n); out.newStars = bits(m | old) - bits(old); s.stars[r.n] = m | old; out.record = r.pct > (s.ice[r.n] || 0); s.ice[r.n] = Math.max(s.ice[r.n] || 0, r.pct); s.done = Math.max(s.done, r.n); const bonus = out.newStars * 5; s.gems += bonus; out.gems += bonus; } out.stars = m; out.kept = starsOf(s, r.n); }
+  if (r.mode === 'endless') { const m = Math.floor(r.d); out.record = m > s.endless; s.endless = Math.max(s.endless, m); }
+  if (r.mode === 'daily' && r.win) { if (s.daily.day !== day) s.daily = { day, best: 0 }; out.record = r.pct > s.daily.best; s.daily.best = Math.max(s.daily.best, r.pct); }
+  const got = { gems: r.gems, near: r.near, wins: r.win ? 1 : 0, clean: r.win && !r.hits ? 1 : 0, far: r.mode === 'endless' ? Math.floor(r.d) : 0, ice: r.picked, stars: out.newStars, daily: r.mode === 'daily' && r.win ? 1 : 0, combo: r.combo };
+  for (const m of fillMissions(s)) { const old = m.n; m.n = Math.min(m.goal, MAXED.has(m.k) ? Math.max(m.n, got[m.k]) : m.n + got[m.k]); if (m.n >= m.goal && old < m.goal) out.missions.push(m); }
+  for (const k of Object.keys(was)) if (!before[k] && isOpen(s, k)) out.opened.push(k); for (let c = 1; c < 5; c++) if (!chap[c] && chapterOpen(s, c)) out.kitchen = CHAPTERS[c].id; return out;
+}
+export function claim(s, i) { const m = s.missions[i]; if (!m || m.n < m.goal) return 0; s.gems += m.pay; s.missions.splice(i, 1); fillMissions(s); return m.pay; }
+/** Gift state for a day: which day of the streak it would be, and whether it is still there to take. */
+export function gift(s, day = dayKey()) { const gap = s.gift.day ? dayNo(day) - dayNo(s.gift.day) : 99; const streak = gap <= 0 ? s.gift.streak : gap === 1 ? s.gift.streak + 1 : 1; return { ready: gap > 0, streak, pay: GIFT[Math.min(GIFT.length, streak) - 1] ?? GIFT[0] }; }
+export function takeGift(s, day = dayKey()) { const g = gift(s, day); if (!g.ready) return 0; s.gift = { day, streak: g.streak, top: Math.max(s.gift.top, g.streak) }; s.gems += g.pay; return g.pay; }
+export function cubeState(s, c) { if (s.owned.includes(c.id)) return { own: true }; if (c.gems) return { gems: c.gems, ok: s.gems >= c.gems }; if (c.stars) { const h = totalStars(s); return { stars: c.stars, have: h, ok: h >= c.stars }; } const h = s.gift.top; return { days: c.days, have: Math.min(h, c.days), ok: h >= c.days }; }
+export function getCube(s, id) { const c = cubeOf(id), st = cubeState(s, c); if (st.own) { s.cube = id; return true; } if (!st.ok) return false; if (st.gems) s.gems -= st.gems; s.owned.push(id); s.cube = id; return true; }
+export const cubeReady = s => isOpen(s, 'cubes') && CUBES.some(c => { const q = cubeState(s, c); return !q.own && q.ok; }); export const taskReady = s => isOpen(s, 'tasks') && (gift(s).ready || s.missions.some(m => m.n >= m.goal));

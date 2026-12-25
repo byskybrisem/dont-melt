@@ -8,3 +8,5 @@ dist
 *.ipa
 *.xcarchive
 out/
+__pycache__/
+*.pyc

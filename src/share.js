@@ -1,0 +1,9 @@
+// the picture people pass on: the frozen moment itself, the number, and a question back
+import { native, post } from './platform.js';
+export async function shareCard(canvas, render, { big, line, ask, text }) {
+  const W = 1080, H = 1620, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); render(); /* same task as the read, or the browser has already cleared the frame */ const k = Math.max(W / canvas.width, H / canvas.height), w = canvas.width * k, h = canvas.height * k; g.drawImage(canvas, (W - w) / 2, (H - h) * .62, w, h);
+  let q = g.createLinearGradient(0, 0, 0, H); q.addColorStop(0, '#050302e0'); q.addColorStop(.30, '#05030220'); q.addColorStop(.62, '#05030200'); q.addColorStop(1, '#050302f0'); g.fillStyle = q; g.fillRect(0, 0, W, H); g.textAlign = 'center'; const F = (wgt, px) => `${wgt} ${px}px BSh, "Avenir Next Condensed", sans-serif`; await document.fonts?.load?.(F(900, 100)).catch(() => {});
+  g.fillStyle = '#f4fbff'; g.font = F(900, 118); g.fillText("DON'T MELT", W / 2, 150); q = g.createLinearGradient(0, 1080, 0, 1330); q.addColorStop(0, '#ffffff'); q.addColorStop(1, '#8fd3ff'); g.fillStyle = q; g.shadowColor = '#4bb8ff88'; g.shadowBlur = 50; g.font = F(900, 330); g.fillText(big, W / 2, 1335); g.shadowBlur = 0; g.fillStyle = '#e6f5ff'; g.font = F(700, 62); g.fillText(line, W / 2, 1430); g.fillStyle = '#ffe2a8'; g.font = F(800, 66); g.fillText(ask, W / 2, 1535);
+  const url = c.toDataURL('image/jpeg', .9); if (native) { post('share', { image: url.slice(url.indexOf(',') + 1), text }); return null; }
+  try { const file = new File([await (await fetch(url)).blob()], 'dont-melt.jpg', { type: 'image/jpeg' }); if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file], text }); return null; } } catch (e) { if (e.name === 'AbortError') return null; } return url;
+}

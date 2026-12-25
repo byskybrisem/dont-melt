@@ -89,7 +89,7 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         probe = l
         probeTimer?.invalidate()
         probeTimer = Timer.scheduledTimer(withTimeInterval: 0.3, repeats: true) { [weak self] _ in
-            self?.webView.evaluateJavaScript("(()=>{const s=globalThis.DM?.state;return s?[s.mode,s.d.toFixed(1),s.x.toFixed(2),s.m.toFixed(3),s.simState,s.hits].join('|'):document.documentElement.dataset.mode})()") { v, _ in
+            self?.webView.evaluateJavaScript("(()=>{const s=globalThis.DM?.state;return s?[s.mode,s.d.toFixed(1),s.x.toFixed(2),s.m.toFixed(3),s.simState,s.hits,s.screen,s.runs,s.bank].join('|'):document.documentElement.dataset.mode})()") { v, _ in
                 self?.probe?.accessibilityLabel = v as? String
             }
         }
@@ -171,10 +171,21 @@ final class GameViewController: UIViewController, WKNavigationDelegate, WKScript
         switch type {
         case "haptic": if let k = m["kind"] as? String { haptics.play(k) }
         case "store": if let k = m["key"] as? String, let v = m["value"] as? String { store.set(k, json: v) }
+        case "share": share(m)
         case "ready": ready = true; readyInfo = m; pushLimit()
         case "fatal": fatalMessage = m["message"] as? String
         default: break
         }
+    }
+
+    /// The picture of a finished run goes to the system share sheet. Nothing leaves the phone unless the player picks a target there.
+    private func share(_ m: [String: Any]) {
+        guard presentedViewController == nil, let b = m["image"] as? String, b.utf8.count < 8_000_000, let d = Data(base64Encoded: b), let image = UIImage(data: d) else { return }
+        var items: [Any] = [image]
+        if let t = m["text"] as? String { items.append(t) }
+        let sheet = UIActivityViewController(activityItems: items, applicationActivities: nil)
+        sheet.popoverPresentationController?.sourceView = view
+        present(sheet, animated: true)
     }
 
     /// the content controller keeps its handlers alive, so hand it a weak one

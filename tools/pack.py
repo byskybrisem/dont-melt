@@ -15,7 +15,7 @@ def env(a):
 import json; meta=json.load(open(DST+'/meta.json')) if os.path.exists(DST+'/meta.json') else {}
 for n in names:
     a=np.load(f'{SRC}/{n}_atlas.npy').astype(np.float32)[::-1]; Image.fromarray(enc(a,6)).save(f'{DST}/{n}.webp',quality=86,method=5)
-    if n!='P':
+    if n not in('P','Q'):
         t=np.load(f'{SRC}/{n}_trk.npy').astype(np.float32)[::-1]; Image.fromarray(enc(t,6)).save(f'{DST}/{n}_t.webp',quality=92)
         e,avg=env(np.load(f'{SRC}/{n}_env.npy')); Image.fromarray(enc(e,16)).save(f'{DST}/{n}_e.webp',quality=92); meta[n]=dict(avg=avg); print(n,'env avg',avg,'atlas mean',a[a.sum(-1)>0].mean(),'p99',np.percentile(a,99),'trk',t.mean(),t.max())
 json.dump(meta,open(DST+'/meta.json','w'))

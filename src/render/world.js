@@ -1,5 +1,5 @@
 // baked kitchen modules and the counter surface
-import { THREE, mat, G, parseMesh } from './gfx.js'; import { ENV, HOT, FOG, BLACKBODY } from './glsl.js'; import { SEQUENCE, MODULE_LEN } from '../core/config.js';
+import { THREE, mat, G, parseMesh } from './gfx.js'; import { ENV, HOT, FOG, BLACKBODY } from './glsl.js'; import { MODULE_LEN } from '../core/config.js'; import { SURFACE, kitchenKeys } from '../assets.js';
 export const BAKED_VS = `in vec4 position; in vec4 normal; in vec2 uv; in vec4 prm; out vec3 P; out vec3 N; out vec2 U; out vec4 Q; out vec3 LP;
 void main(){ LP=position.xyz*.001; vec4 w=modelMatrix*vec4(LP,1.); P=w.xyz; N=normalize(mat3(modelMatrix)*normal.xyz); U=uv; Q=prm; gl_Position=projectionMatrix*viewMatrix*w; }`;
 export const BAKED_FS = `in vec3 P; in vec3 N; in vec2 U; in vec4 Q; in vec3 LP;
@@ -39,21 +39,33 @@ void main(){
  c+=vec3(.55,.75,.9)*wt.b*(.03+L*.25)*(.4+.6*texture(tN,uv*3.1).b);
  c*=1.-.75*uSeam*(1.-smoothstep(.02,.05,min(U.y,1.-U.y)*24.));
  o=vec4(fog(c,P),1.); }`;
+const COAT = { wood: [0, 4.8, 1], steel: [1, 6.4, 1], stone: [0, 6.4, 1], marble: [0, 5.4, .62], lacquer: [0, 4.8, 1.5], frost: [0, 4.2, 1] };   // metal, tile size, light gain
+/** Mood of each kitchen: fog colour near and towards the vanishing point, exposure, colour of the light streaks on the ice. */
+export const LOOK = {
+  A: { a: [.013, .0085, .006], b: [.150, .076, .034], exp: 1, line: [1, .74, .46] }, B: { a: [.012, .0085, .007], b: [.150, .070, .032], exp: 1, line: [1, .74, .46] }, C: { a: [.010, .0085, .008], b: [.135, .080, .042], exp: 1.05, line: [1, .78, .50] },
+  D: { a: [.040, .026, .022], b: [.340, .200, .150], exp: .80, line: [1, .86, .72] }, E: { a: [.010, .007, .020], b: [.130, .036, .120], exp: 1.12, line: [1, .36, .62] }, F: { a: [.013, .0085, .006], b: [.150, .076, .034], exp: 1, line: [1, .74, .46] } };
+const SLOTS = 7;
 export class World {
   constructor(A) {
-    this.group = new THREE.Group(); this.mods = []; this.sky = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), mat(`in vec3 position; out vec3 P; void main(){ P=position+uCamO; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`.replace('void main', 'uniform vec3 uCamO; void main'), `in vec3 P; ` + FOG + `void main(){ o=vec4(fog(vec3(0.),P),1.); }`, { uCamO: { value: new THREE.Vector3() } }, { side: THREE.BackSide, depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.group.add(this.sky); const geo = {}, mats = {};
-    const tg = new THREE.PlaneGeometry(9.5, MODULE_LEN, 1, 12); tg.rotateX(-Math.PI / 2); tg.translate(0, 0, -MODULE_LEN / 2);
-    this.trackU = { tRefl: { value: null }, tWet: { value: null }, uIce: { value: new THREE.Vector4(0, 0, 1, 1) }, uIceT: { value: new THREE.Vector3(.8, 1, 1.1) }, uWetS: { value: new THREE.Vector2(5.4, 27) }, uShad: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 1, 0)) }, uGlow: { value: 394 }, tFrA: { value: A.tex.frost_a }, tFrN: { value: A.tex.frost_n } };
-    const surf = { A: ['wood', 0, 4.8], B: ['steel', 1, 6.4], C: ['stone', 0, 6.4], F: ['frost', 0, 4.2] };
-    ['A2-', ...SEQUENCE].forEach((s, j) => { const i = j - 1;
-      const n = s.slice(0, 2).replace('-', ''), mir = s.endsWith('-') ? -1 : 1, z = -i * MODULE_LEN; geo[n] ||= parseMesh(A.bin[n]); const key = s;
-      mats[key] ||= mat(BAKED_VS, M_FS, { tMap: { value: A.tex[n] }, tEnv: { value: A.tex[n + '_e'] }, uAvg: { value: Math.max(.03, A.meta[n].avg) }, uMir: { value: mir } }, { side: THREE.DoubleSide });
-      const m = new THREE.Mesh(geo[n], mats[key]); m.position.z = z; m.scale.x = mir; const q = surf[n[0]], nx = SEQUENCE[i + 1], pv = SEQUENCE[i - 1];
-      const t = new THREE.Mesh(tg, mat(T_VS, T_FS, { ...this.trackU, tA: { value: A.tex[q[0] + '_a'] }, tN: { value: A.tex[q[0] + '_n'] }, tL: { value: A.tex[n + '_t'] }, tEnv: { value: A.tex[n + '_e'] }, uMir: { value: mir }, uMetal: { value: q[1] }, uTile: { value: q[2] }, uLite: { value: 1 }, uFrost: { value: i >= SEQUENCE.length - 2 ? 1 : 0 }, uSeam: { value: .22 } }));
-      t.position.z = z; for (const o of [m, t]) { o.frustumCulled = false; this.group.add(o); } this.mods.push({ m, t, z0: i * MODULE_LEN, n });
-    });
+    this.A = A; this.group = new THREE.Group(); this.sky = new THREE.Mesh(new THREE.SphereGeometry(180, 24, 16), mat(`in vec3 position; uniform vec3 uCamO; out vec3 P; void main(){ P=position+uCamO; gl_Position=projectionMatrix*viewMatrix*vec4(P,1.); }`, `in vec3 P; ` + FOG + `void main(){ o=vec4(fog(vec3(0.),P),1.); }`, { uCamO: { value: new THREE.Vector3() } }, { side: THREE.BackSide, depthWrite: false })); this.sky.frustumCulled = false; this.sky.renderOrder = -10; this.group.add(this.sky);
+    this.tg = new THREE.PlaneGeometry(9.5, MODULE_LEN, 1, 12); this.tg.rotateX(-Math.PI / 2); this.tg.translate(0, 0, -MODULE_LEN / 2); this.geo = {}; this.mats = {};
+    this.trackU = { tRefl: { value: null }, tWet: { value: null }, uIce: { value: new THREE.Vector4(0, 0, 1, 1) }, uIceT: { value: new THREE.Vector3(.8, 1, 1.1) }, uWetS: { value: new THREE.Vector2(5.4, 27) }, uShad: { value: Array.from({ length: 8 }, () => new THREE.Vector4(0, -99, 1, 0)) }, uGlow: { value: 1e6 }, tFrA: { value: A.tex.frost_a }, tFrN: { value: A.tex.frost_n } };
+    this.mods = Array.from({ length: SLOTS }, () => { const m = new THREE.Mesh(), t = new THREE.Mesh(this.tg); for (const o of [m, t]) { o.frustumCulled = false; o.visible = false; this.group.add(o); } return { m, t, i: null }; });
   }
-  // far modules are hidden: fog has swallowed them
-  update(d, reflecting) { this.sky.material.uniforms.uCamO.value.set(0, 1.5, -d); for (const q of this.mods) { const v = q.z0 < d + 100 && q.z0 + MODULE_LEN > d - 8; q.m.visible = v && !(reflecting && q.z0 > d + 60); q.t.visible = v && !reflecting; } }
-  envAt(d) { const i = Math.min(this.mods.length - 1, Math.max(0, Math.floor(d / MODULE_LEN) + 1)); return this.mods[i].n; }
+  setCourse(c) { this.course = c; this.trackU.uGlow.value = Math.min(1e6, c.door); for (const q of this.mods) { q.i = null; q.m.visible = q.t.visible = false; } }
+  geometry(n) { return this.geo[n] ||= parseMesh(this.A.bin[n]); }
+  material(key, frost) { // key: module name with an optional '-' for the mirrored version
+    const id = key + (frost ? '*' : ''); if (this.mats[id]) return this.mats[id]; const A = this.A, n = key.slice(0, 2).replace('-', ''), mir = key.endsWith('-') ? -1 : 1, s = SURFACE[n[0]], q = COAT[s];
+    return this.mats[id] = { n, mir, m: mat(BAKED_VS, M_FS, { tMap: { value: A.tex[n] }, tEnv: { value: A.tex[n + '_e'] }, uAvg: { value: Math.max(.03, A.meta[n].avg) }, uMir: { value: mir } }, { side: THREE.DoubleSide }),
+      t: mat(T_VS, T_FS, { ...this.trackU, tA: { value: A.tex[s + '_a'] }, tN: { value: A.tex[s + '_n'] }, tL: { value: A.tex[n + '_t'] }, tEnv: { value: A.tex[n + '_e'] }, uMir: { value: mir }, uMetal: { value: q[0] }, uTile: { value: q[1] }, uLite: { value: q[2] }, uFrost: { value: frost ? 1 : 0 }, uSeam: { value: .22 } }) };
+  }
+  /** Frees the textures, meshes and materials of a kitchen that is no longer needed. */
+  drop(k) { const A = this.A; for (const id of Object.keys(this.mats)) if (id[0] === k) { this.mats[id].m.dispose(); this.mats[id].t.dispose(); delete this.mats[id]; } for (const n of [k + '1', k + '2']) { this.geo[n]?.dispose(); delete this.geo[n]; delete A.bin[n]; } for (const t of kitchenKeys(k)) { A.tex[t]?.dispose(); A.tex[t]?.source?.data?.close?.(); delete A.tex[t]; } delete A.ready[k]; for (const q of this.mods) q.i = null; }
+  assign(q, i) { const c = this.course, key = c.module(i), M = this.material(key, i >= c.last - 1); q.i = i; q.n = M.n; q.m.geometry = this.geometry(M.n); q.m.material = M.m; q.t.material = M.t; q.m.scale.x = M.mir; q.m.position.z = q.t.position.z = -i * MODULE_LEN; }
+  // only the modules in view exist; further ones are swallowed by fog
+  update(d, reflecting) {
+    this.sky.material.uniforms.uCamO.value.set(0, 1.5, -d); const c = this.course, lo = Math.max(-1, Math.floor((d - 8) / MODULE_LEN)), hi = Math.min(c.last, Math.floor((d + 100) / MODULE_LEN)); for (const q of this.mods) q.on = false;
+    for (let i = lo; i <= hi; i++) { const q = this.mods[(i + SLOTS) % SLOTS]; if (q.i !== i) this.assign(q, i); q.on = true; q.z0 = i * MODULE_LEN; } for (const q of this.mods) { q.m.visible = q.on && !(reflecting && q.z0 > d + 60); q.t.visible = q.on && !reflecting; }
+  }
+  envAt(d) { const c = this.course; return c.module(Math.min(c.last, Math.max(-1, Math.floor(d / MODULE_LEN)))).slice(0, 2).replace('-', ''); }
 }
